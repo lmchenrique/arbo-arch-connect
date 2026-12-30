@@ -24,3 +24,15 @@ class TestMCP(unittest.IsolatedAsyncioTestCase):
         with patch("arbo_arch.catalog._read", return_value=FEED):
             _, data = await server.call_tool("consultar_peca", {"sku": "DEMO1"})
             self.assertEqual(data["item"]["sku"], "DEMO1")
+
+    async def test_advertised_limits(self):
+        from arbo_arch import remote, server
+        for transport, page_max in [(remote, 10), (server, 40)]:
+            schema = {t.name: t.inputSchema["properties"] for t in await transport.server.list_tools()}
+            for name in ["montar_projeto", "buscar_modelos", "buscar_pecas"]:
+                field = schema[name]["limite"]
+                self.assertEqual(field["minimum"], 1)
+                self.assertEqual(field["maximum"], 5 if name == "montar_projeto" else page_max)
+                self.assertLessEqual(field["default"], field["maximum"])
+                if name != "montar_projeto":
+                    self.assertEqual(schema[name]["inicio"]["minimum"], 0)

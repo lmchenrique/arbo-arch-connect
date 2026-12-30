@@ -1,5 +1,10 @@
 # Arbo Arch Connect
 
+[Orçar com ChatGPT ou Claude](https://www.arboreal.com.br/catalogo-ia/orcamento/) · [Ler a skill](skills/arboreal-projetos/SKILL.md) · [Baixar o ZIP](https://www.arboreal.com.br/catalogo-ia/arboreal-projetos.zip)
+
+Copie o texto para a sua conversa ou use a skill nas contas que permitirem o envio de arquivos de instruções. Se quiser consultar o catálogo por MCP, autorize essa conexão separadamente. Acesse os guias de [Skills no ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) e [Skills no Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+
+
 [Conectar um assistente por MCP remoto](docs/mcp.md) · [Exemplo com medidas e orçamento](examples/remote.py)
 
 [English guide](README.en.md) · [Atribuição e afiliados](docs/afiliados.md) · [Arquivos 3D](docs/modelos.md)
@@ -76,7 +81,7 @@ Experimente pedir ao assistente o seguinte.
 
 > Busque mesas em estoque até R$ 14 mil. Tenho 440 × 330 cm livres e preciso de pelo menos 95 cm por lado. Mostre as medidas e a orientação que funcionou. Informe a data de consulta, o link da peça e se o bloco é uma referência. Separe o frete a confirmar.
 
-O servidor expõe `buscar_pecas`, `consultar_peca`, `buscar_modelos`, `testar_espaco`, `montar_projeto` e `preparar_cotacao`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
+O servidor expõe `buscar_pecas`, `consultar_peca`, `buscar_modelos`, `testar_espaco`, `montar_projeto`, `compor_ambiente`, `preparar_orcamento`, `consultar_sob_medida` e `preparar_cotacao`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
 
 ## Indicação por parceiros
 

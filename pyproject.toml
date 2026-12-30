@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "arbo-arch-connect"
 description = "Read the public ArboREAL furniture and 3D catalogues"
-version = "0.7.0"
+version = "0.8.0"
 readme = "README.md"
 requires-python = ">=3.11"
 

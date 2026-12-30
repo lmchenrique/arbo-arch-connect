@@ -62,6 +62,7 @@ def brief(item):
         "condicao_localizada",
         "pendencia_medidas",
         "perfil_largura_cm",
+        "lugares_estimados",
         "espessura_cm",
         "espessura_referencia_cm",
         "unidades_arquivos",

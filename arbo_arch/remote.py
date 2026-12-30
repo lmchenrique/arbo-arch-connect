@@ -106,8 +106,9 @@ def buscar_pecas(
     limite: Annotated[int, Field(ge=1, le=10)] = 5,
     inicio: Annotated[int, Field(ge=0, le=100000)] = 0,
     idioma: str | None = None,
+    lugares_min: Annotated[int, Field(ge=1, le=100, strict=True)] | None = None, com_bracos: bool = False,
 ) -> dict[str, object]:
-    """Find current furniture by type, wood, finish or SKU. Dimensions in cm. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja. BRL, excluding freight."""
+    """Find current furniture by type, wood, finish or SKU. Dimensions in cm. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja. BRL, excluding freight. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation."""
     page(limite, inicio)
     res = snapshot().search(
         texto,
@@ -117,7 +118,7 @@ def buscar_pecas(
         somente_estoque,
         limite,
         inicio,
-        idioma,
+        idioma, lugares_min, com_bracos,
     )
     return {**res, "moeda": "BRL", "itens": [brief(i) for i in res["itens"]]}
 

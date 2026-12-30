@@ -84,7 +84,9 @@ Experimente pedir ao assistente o seguinte.
 
 > Busque mesas em estoque até R$ 14 mil. Tenho 440 × 330 cm livres e preciso de pelo menos 95 cm por lado. Mostre as medidas e a orientação que funcionou. Informe a data de consulta, o link da peça e se o bloco é uma referência. Separe o frete a confirmar.
 
-O servidor expõe `preparar_visita`, `ver_imagem`, `buscar_pecas`, `consultar_peca`, `buscar_modelos`, `testar_espaco`, `montar_projeto`, `compor_ambiente`, `preparar_orcamento`, `consultar_sob_medida` e `preparar_cotacao`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
+Para escolher uma mesa entre várias, use [comparar_pecas](docs/mcp.md#como-comparar-alternativas). Cada opção tem seu próprio preço e link para conferir a oferta. Reserve o orçamento conjunto para quem quer comprar todas as peças. O [exemplo em Python](examples/buyer.py) aceita o argumento `--comparar`.
+
+O servidor expõe `preparar_visita`, `ver_imagem`, `buscar_pecas`, `consultar_peca`, `buscar_modelos`, `testar_espaco`, `montar_projeto`, `compor_ambiente`, `comparar_pecas`, `preparar_orcamento`, `consultar_sob_medida` e `preparar_cotacao`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
 
 ## Indicação por parceiros
 

@@ -6,6 +6,7 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from . import Catalog, fit, scene_link
 from .visual import register
+from .comparison_tool import register_comparison
 from .visit import Destination, visit
 from .project import montar_projeto
 from .languages import locale, localize
@@ -16,6 +17,7 @@ from .purchase import domestic, custom
 from .composition import Room, Style, compose
 
 server = FastMCP("Arbo Arch", instructions=(
+        "When choosing between pieces, use comparar_pecas. Do not quote alternatives together. "
         "Use preparar_cotacao for exports with the visitor's chosen moeda_exportacao, even for BRL. "
         "Use compor_ambiente with orcamento_exportacao and moeda_exportacao for an export budget. "
         "Never use a Brazilian Pix price as the international offer. Currency is independent of language. "
@@ -100,12 +102,15 @@ def compor_ambiente(
                    prices=prices, export_budget=orcamento_exportacao)
 
 
+register_comparison(server, READ, lambda: Catalog.load(), lambda: _read("export"))
+
+
 @server.tool(annotations=READ)
 def preparar_orcamento(
     skus: Annotated[list[str], Field(min_length=1, max_length=10)]
 ) -> dict[str, object]:
     """Brazil only. Compute Pix subtotal for 1-10 distinct stock pieces explicitly chosen together.
-    Never add alternatives. Show url_previa with its entire #pecas= fragment, product links and
+    To compare alternatives use comparar_pecas instead. Show url_previa with its entire #pecas= fragment, product links and
     each arbo_arch link to open the piece in the planner. Avoid fit claims for medidas_em_revisao.
     No freight, reservation or purchase. Only product codes, never contact details or addresses.
     For made-to-order pieces use consultar_sob_medida. For export use preparar_cotacao.

@@ -9,9 +9,13 @@ Use `arbo-arch models mesa`. Escolha um registro, confira `medidas_cm` e abra so
 | GLB | metros | +Y | Blender e visualização 3D na web |
 | SKP com textura | componente 1:1 | +Z | SketchUp Pro 2021 |
 | DAE e JPG em ZIP | metros | +Z | COLLADA |
+| DWG 2D e DXF | milímetros | plano XY | Planta, frente e lateral em camadas distintas |
+| DWG 3D | milímetros | +Z | Malha de faces triangulares sem textura |
 | IFC4 | milímetros | +Z | Referência BIM para conferência de volumes |
 | OBJ triangulado | metros | +Y | Geometria para SketchUp e intercâmbio |
 | STL | milímetros | +Z | Malha para FreeCAD e outros importadores |
+
+Para uma planta, use a camada PLANTA e o campo `arquivos.dwg`. Para o volume, use `arquivos.dwg_3d`. Confira a escala com o lado maior de uma referência conhecida. MJ-300 mede 3.000 mm de comprimento. Para um tampo avulso, considere a espessura da madeira e projete a altura de instalação à parte. Confira o [índice DWG](https://www.arboreal.com.br/modelos/arquivos/dwg/catalogo.json) e o [guia de inserção](https://github.com/lmchenrique/arbo-modelos-3d/blob/main/cad/README.md).
 
 O OBJ usa materiais e texturas externos quando disponíveis. Guarde OBJ, MTL e imagem com os nomes originais na mesma pasta. O importador Ruby abaixo lê apenas a geometria. Antes de apresentar o render, confira o comprimento em X com o indicado no catálogo. Uma borda orgânica pode ter largura variável.
 

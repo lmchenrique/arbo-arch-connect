@@ -4,6 +4,12 @@ O endereço para um cliente de MCP remoto é `https://www.arboreal.com.br/catalo
 
 O serviço tem acesso a dois arquivos públicos de catálogo. Use apenas os termos da peça, medidas livres, folga desejada e preço máximo. Evite incluir dados de quem compra ou imagens da casa. Não envie documentos, chaves, endereços, cadastros ou histórico de atendimento. Prefira a opção [local](../README.md) para processar os parâmetros do projeto no computador do escritório.
 
+## Pedido de um arquiteto
+
+“Para esta mesa, preciso da planta em CAD para conferir as passagens e do volume 3D para o projeto. Mostre o que muda entre o desenho e a peça que está à venda.”
+
+Consulte `consultar_peca` para conferir o SKU e o campo `modelo_id`. Use `arquivos.dwg` para as três vistas, `arquivos.dwg_3d` para o volume sem textura e `arquivos.dxf` para a alternativa em 2D. Em `montar_projeto`, os vínculos ficam em `arquivos_referencia`. Se o projeto parte de um padrão sem SKU, use `buscar_modelos`. Compare `medidas_referencia_cm` com `medidas_cm`. O desenho está em milímetros. Não preencha dados desconhecidos com valores da referência.
+
 ## Exemplo com o cliente Python
 
 Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/remote.py`. O exemplo usa a área de 440 por 330 cm, 95 cm livres de cada lado e orçamento de R$ 14 mil. A área útil para a mesa será 250 por 140 cm. As opções dependem do estoque.

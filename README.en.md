@@ -6,6 +6,10 @@
 
 Use this read-only Python client to look up Brazilian furniture by SKU, compare its footprint with an available floor area, and link a real product to a reusable reference model. A model can outlive a one-off piece.
 
+## CAD files for a selected model
+
+After installing the project, run `python -m examples.cad --model mj-300 room.zip` from the repository root. Or select an associated SKU with `python -m examples.cad --sku E3557 selection.zip`. Use a new output file. The [example](examples/cad.py) verifies each download against the manufacturer’s index and keeps reference dimensions separate from the product. Both DWGs use millimeters. The catalogue uses centimeters. Keep the ArboREAL attribution and check the actual piece before quoting. These are design references only. Manufacturing and asset resale are prohibited.
+
 ## Start with a room
 
 Use Python 3.11 or newer. From the project root, run these commands.

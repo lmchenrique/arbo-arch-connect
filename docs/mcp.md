@@ -143,3 +143,24 @@ Em `buscar_pecas`, combine o estoque com o número mínimo de lugares e as dimen
 ```
 
 Confira a mesma seleção em [Dining tables](https://www.arboreal.com.br/internacional/en/dining-tables/). Leia `lugares_estimados` no [índice de jantar](https://www.arboreal.com.br/catalogo-ia/colecoes/dining-tables.json). São estimativas de uso, sujeitas ao desenho dos pés, às cadeiras e às passagens. Sem braços, consideram 60 cm por pessoa. Com braços, 70 cm. A maior largura define a ocupação. Uma cabeceira só entra na estimativa quando a menor largura conhecida chega a 85 cm. As mesas sem dados suficientes ficam fora deste filtro. Para o mercado externo, use `preparar_cotacao` com a moeda escolhida.
+
+## Mostrar uma imagem no assistente
+
+Com o conector autorizado, a pessoa pode pedir “Mostre a mesa que escolhi no ambiente, em estúdio e na fábrica. Depois, abra o modelo de referência no Arbo Arch”. O cliente faz uma consulta por vista. Peça autorização antes de usar fotos do imóvel em qualquer serviço externo. O conector não aceita fotos enviadas pelo usuário.
+
+| Parâmetro de `ver_imagem` | Uso |
+| --- | --- |
+| `sku` ou `modelo_id` | Escolha apenas um código retornado pelo catálogo. |
+| `vista` | `ambiente` por padrão, `estudio` para o móvel isolado e `fabrica` somente para uma peça em estoque. |
+| `idioma` | Se houver tradução da ficha, o link abre no idioma solicitado. Traduza a legenda na resposta. |
+
+O primeiro bloco de conteúdo é texto JSON com código, vista, natureza, legenda, data do catálogo, fonte, ficha e vistas cadastradas. Em estoque, há também o link para o Arbo Arch. O segundo bloco, quando disponível, é `image/jpeg` com até 260.000 bytes. Se o cliente não exibir o bloco, apresente a ficha e o link da imagem. A imagem compacta é uma prévia. A URL da fonte aponta para a versão do catálogo.
+
+- `ilustrativa` identifica ambiente ou estúdio.
+- `foto_da_peca` exige uma foto classificada na galeria do SKU. Verifique as demais fotos da peça, as medidas e os itens incluídos.
+- `foto_representativa` pede confirmação da unidade antes de recomendar.
+- `referencia_modelo` é um bloco de referência. Não há preço de estoque para o bloco.
+
+Use `buscar_pecas` para obter um SKU atual. Com a instalação MCP, execute `python examples/view.py --sku CODIGO --view ambiente` ou `python examples/view.py --model mj-200 --view estudio --lang en`. O segundo comando usa um modelo de referência. Acrescente `--save previa.jpg` para gravar a imagem em um arquivo novo. Consulte o preço separadamente por `preparar_orcamento` ou `preparar_cotacao`. Nenhuma consulta faz reserva, cobrança ou envio de mensagem.
+
+Na versão 0.9.0, o servidor remoto lê prévias locais. O cliente stdio acessa o catálogo público e o JPEG em img.arboreal.com.br, sem cookies ou endereço arbitrário. Se a prévia ainda estiver em sincronização, a resposta informa `imagem_anexada=false`. Não substitua a vista pedida por outra.

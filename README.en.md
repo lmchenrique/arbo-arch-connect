@@ -2,6 +2,8 @@
 
 [Remote MCP endpoint](docs/mcp.md) · [Example room query](examples/remote.py)
 
+[Show one catalogue view](examples/view.py) with the read-only `ver_imagem` tool. Choose either a stock SKU or a reference model. The room and studio views are illustrations. Check the caption and the original listing before quoting.
+
 [Português](README.md) · [Attribution sandbox](docs/afiliados.md) · [3D workflows](docs/modelos.md)
 
 Use this read-only Python client to look up Brazilian furniture by SKU, compare its footprint with an available floor area, and link a real product to a reusable reference model. A model can outlive a one-off piece.

@@ -86,3 +86,11 @@ Preserve o link inteiro de `previa`. O fragmento inclui dimensões, folgas, ambi
 Na versão 0.5.2, os servidores MCP passam o link completo com o fragmento `#quote=DEMO1,DEMO2&via=mcp`. Preserve a URL, inclusive o final. O fragmento fica no navegador e não entra na requisição HTTP. A prévia antiga sem o sufixo continua funcionando.
 
 A última linha do resumo mostra uma referência de canal antes de a pessoa decidir se envia a mensagem. É uma combinação de códigos fixos para o tipo de link, o sinal de entrada desta página e o idioma. Não inclui identificador do visitante, domínio livre nem texto de campanha. O link pode ter sido encaminhado e o texto pode ser editado. MCP não informa qual modelo sugeriu o móvel. O envio continua manual.
+
+## Guardar uma seleção de peças
+
+Em `preparar_cotacao`, use `url_previa` para o comprador abrir a prévia da seleção no idioma escolhido. Se ele pedir um link para outra pessoa, use `url_projeto`. O segundo link inclui os códigos e o idioma sem o marcador do conector. Nenhum dos dois leva endereço ou preço fixo.
+
+A prévia é separada da lista da aba. A pessoa escolhe se quer juntar as duas e pode retirar itens antes disso. A lista comporta até dez códigos distintos. Uma lista incorporada passa a ser uma seleção manual. O preço e a disponibilidade são conferidos de novo quando o visitante revisa, baixa ou abre o resumo no WhatsApp.
+
+A versão 0.5.5 indica quais peças têm medidas incompletas ou em revisão no campo `exportacao.conferir_medidas`. Para `medidas_em_revisao`, a cotação omite as medidas em conflito. Peça a conferência à fábrica. O peso se refere ao móvel. Antes de cotar o transporte são necessários o peso bruto e as dimensões externas de cada volume.

@@ -143,7 +143,9 @@ def preparar_cotacao(
 ) -> dict[str, object]:
     """Preview an export quote for distinct in-stock SKUs explicitly selected by the visitor.
     Pass only public codes and language. Show the exact url_previa including its entire fragment for entering destination. No reservation or message.
-    Explain in the visitor language which items merit freight review. Product weights and sizes are unpacked.
+    Use url_projeto for sharing a reusable list without the MCP source marker. Neither link includes the destination.
+    Explain which items merit freight or dimension review. Never simulate fit for medidas_em_revisao.
+    Product weights and sizes are unpacked. Confirm the individual packages with the workshop.
     Do not infer shipping cost, availability of a carrier, delivery inside the home or a guaranteed arrival date.
     """
     return preview(snapshot(), skus, idioma, mcp=True)

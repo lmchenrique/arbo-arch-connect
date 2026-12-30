@@ -72,4 +72,4 @@ For a domestic purchase, use `preparar_orcamento` with one to ten stock codes th
 
 ## Showroom and workshop visits
 
-Use `preparar_visita(destino="loja")` for the Vila Leopoldina showroom in São Paulo or `preparar_visita(destino="fabrica")` for the Indaiatuba workshop, which requires an appointment. The optional `skus` list accepts up to ten distinct public stock codes. Keep the entire fragment of `url_visita`. The [visit page](https://www.arboreal.com.br/loja-conceito) checks the selection again. Visitors decide whether to message the team. No appointment, reservation or on-site availability is implied.
+Use `preparar_visita(destino="loja", idioma="en")` for the Vila Leopoldina showroom in São Paulo or `preparar_visita(destino="fabrica", idioma="en")` for the Indaiatuba workshop, which requires an appointment. The optional `skus` list accepts up to ten distinct public stock codes. Keep the entire fragment of `url_visita`. The [visit page](https://www.arboreal.com.br/loja-conceito) checks the selection again. Visitors decide whether to message the team. No appointment, reservation or on-site availability is implied.

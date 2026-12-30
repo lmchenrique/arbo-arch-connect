@@ -29,6 +29,25 @@ class Visit(unittest.TestCase):
         self.assertEqual(codes, [item['sku'] for item in data['itens']])
         self.assertNotIn('preco_brl', str(data))
 
+    def test_locales(self):
+        base = PAGE.removesuffix("/loja-conceito") + "/internacional/"
+        for lang in ("en", "es", "de", "de-AT", "de-CH", "fr", "ru", "nl", "da", "ja"):
+            with self.subTest(lang=lang):
+                prefix = base + lang.lower() + "/"
+                card = prefix + "p/X/"
+                item = dict(ITEM, sku="X", url=ITEM["url"].replace("DEMO1", "X"),
+                            fichas_por_idioma={lang:card})
+                data = visit(lambda: feed(extra=[item]), "fabrica", ["X"], lang.lower())
+                self.assertEqual(data["itens"][0]["url_localizada"], card)
+                self.assertEqual(data["url_visita"], prefix + "visit/#fabrica?pecas=X")
+                self.assertFalse(data["agendada"])
+                item["fichas_por_idioma"][lang] = "https://example.org/"
+                with self.assertRaises(ValueError):
+                    visit(lambda: feed(extra=[item]), "loja", ["X"], lang)
+        with self.assertRaises(ValueError):
+            visit(None, "loja", None, "../../")
+        self.assertEqual(visit(None, "loja", idioma="pt")["url_visita"], PAGE+"#loja")
+
     def test_invalid(self):
         for skus in (['DEMO1', 'DEMO2'], ['DEMO3'], ['demo1'], ['OOPS'], ['DEMO1', 'DEMO1'],
                      ['#loja'], ['DEMO1?'], ['A/B'], 'DEMO1', [4], ['X'+str(i) for i in range(11)]):
@@ -51,6 +70,8 @@ class Transports(unittest.IsolatedAsyncioTestCase):
             with patch(obj, return_value=feed()) as load:
                 _, general = await mod.server.call_tool('preparar_visita', {'destino': 'fabrica'})
                 self.assertFalse(general['agendada'])
+                _, localized = await mod.server.call_tool('preparar_visita', {'destino':'loja','idioma':'ja'})
+                self.assertTrue(localized['url_visita'].endswith('/ja/visit/#loja'))
                 load.assert_not_called()
                 _, data = await mod.server.call_tool('preparar_visita', {'destino':'loja', 'skus':['DEMO1']})
                 self.assertEqual(data['url_visita'], PAGE+'#loja?pecas=DEMO1')

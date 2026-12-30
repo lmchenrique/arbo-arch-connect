@@ -179,7 +179,7 @@ def compor_ambiente(
     (three-letter currency code, even BRL) and orcamento_exportacao. Prices exclude freight and taxes.
     After the visitor chooses one layout, offer its complete orcamento_projeto to review that pair.
     It includes room dimensions and references, never the budget. Only the visitor can opt into attaching the plan.
-    Portuguese export layouts open the English planner. Keep the complete URL. No personal information."""
+    The currency query selects export prices even on Portuguese layouts. Keep the complete URL. No personal information."""
     products = snapshot()
     prices = ExportPrices(read_prices(), moeda_exportacao, products.timestamp) if moeda_exportacao is not None else None
     return compose(products, snapshot("models"), ambiente, largura_cm, profundidade_cm,

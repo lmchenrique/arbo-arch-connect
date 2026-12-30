@@ -24,12 +24,14 @@ from .export_search import check_filters, get_export, search_export
 from .purchase import domestic, custom
 from .composition import Room, Style, compose
 from .redondas import publish
+from . import sofa_tool
 
 ROOT = Path("/catalogue")
 HOST = "www.arboreal.com.br"
 server = FastMCP(
     "Arbo Arch",
     instructions=(
+        "For a coffee table in front of a sofa, use buscar_pecas with espaco_sofa. "
         "When choosing between pieces, use comparar_pecas. Do not quote alternatives together. "
         "For delivery outside Brazil, pass moeda_exportacao to buscar_pecas and consultar_peca, with "
         "preco_max_exportacao as the cap in that currency. These prices exclude packaging, freight and taxes, "
@@ -138,8 +140,12 @@ def buscar_pecas(
     idioma: str | None = None,
     lugares_min: Annotated[int, Field(ge=1, le=100, strict=True)] | None = None, com_bracos: bool = False,
     moeda_exportacao: str | None = None, preco_max_exportacao: float | None = None,
+    espaco_sofa: sofa_tool.Sofa | None = None,
 ) -> dict[str, object]:
     """Find current furniture by type, wood, finish or SKU. Dimensions in cm. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja. Default price is Brazilian Pix without freight. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation.
+    For a coffee table by a sofa, pass all four measurements to espaco_sofa in cm. Ask for missing gaps.
+    Do not repeat room dimensions as product limits. Use texto only for furniture keywords or SKU.
+    Includes rotation, actual aisle, total lateral slack and arbo_arch link. Longest first. Alternatives, not a set.
     Keep edge and top constraints in texto (e.g. "live edge dining table", "mesa de jantar sem brancal").
     A natural edge may be one-sided. Check nome, especie and caracteristica. Report avisos_ficha when present.
     Inteiriço is a catalogue label. Confirm cracks or joins with the team. A linked model is not evidence of shape.
@@ -150,6 +156,10 @@ def buscar_pecas(
     Share url_previa with its entire fragment. The visitor enters the destination there. Never ask for an address or contact."""
     page(limite, inicio)
     check_filters(moeda_exportacao, preco_max_exportacao, preco_max_brl)
+    if espaco_sofa is not None:
+        return sofa_tool.choose(espaco_sofa, snapshot(), read_prices, texto, preco_max_brl,
+                                comprimento_max_cm, largura_max_cm, limite, inicio, idioma,
+                                moeda_exportacao, preco_max_exportacao, lugares_min, com_bracos)
     if moeda_exportacao is not None:
         return search_export(
             snapshot(), read_prices(), moeda_exportacao, texto, preco_max_exportacao,

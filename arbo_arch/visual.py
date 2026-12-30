@@ -17,6 +17,7 @@ View = Literal["ambiente", "estudio", "fabrica"]
 MAX_JPEG = 260000
 PREFIX = "/arbo-arch/vistas-mcp-v1/"
 MEDIA = "img.arboreal.com.br"
+PEQUIA_V2 = frozenset({"mj-220", "mj-240", "curva-270"})
 KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}")
 PHOTO = re.compile(r"https://img[.]arboreal[.]com[.]br/(?:pecas|peca_pronta|pecapronta)/([a-f0-9-]{36})/[A-Za-z0-9_.%+-]+[.](?:jpe?g|webp|png|avif)", re.I)
 
@@ -49,7 +50,20 @@ def model_views(item):
         if src and re.fullmatch(re.escape(BASE) + r"/modelos/arquivos/(?:(?:formas|complementos|organicos)/)?images/"
                                + re.escape(item["id"]) + "-" + suffix + r"[.]jpg", src):
             views[key] = src
+    study = pequia_study(item)
+    if study:
+        views["estudio"] = study
     return views
+
+
+def pequia_study(item):
+    """Return the pequia material study only when its URL is exactly the one expected for this id."""
+    code, study = item["id"], item.get("estudo_pequia")
+    if not isinstance(study, dict) or not isinstance(code, str) or not KEY.fullmatch(code):
+        return None
+    version = "v2" if code in PEQUIA_V2 else "v3"
+    expected = f"https://{MEDIA}/arbo-arch/pequia-{version}/{code}-studio.jpg"
+    return expected if study.get("estudio") == expected else None
 
 
 def preview(source, cache):
@@ -82,6 +96,9 @@ def preview(source, cache):
 def describe(item, model, view, views):
     label = {"ambiente": "em ambiente", "estudio": "em estúdio", "fabrica": "na fábrica"}[view]
     if model:
+        if view == "estudio" and views[view] == pequia_study(item):
+            return "referencia_modelo", ("Estudo 3D em pequiá. Os veios variam de uma peça para outra. "
+                                         "Confira as fotos de fábrica e as medidas na ficha da peça à venda.")
         return "referencia_modelo", f"Modelo 3D de referência {label}. Sem oferta ou medidas de uma unidade específica."
     if view != "fabrica":
         return "ilustrativa", f"Vista ilustrativa {label}. Confirme veios, bordas e acabamento na ficha da peça."
@@ -99,6 +116,7 @@ def register(server, annotations, load, cache=None):
                    vista: View = "ambiente", idioma: str | None = None) -> CallToolResult:
         """When the user asks to see furniture, return one image. Choose sku OR modelo_id, never URLs.
         ambiente = in a room, estudio = studio, fabrica = stock item photo (check natureza).
+        For textured design files, use buscar_modelos and prefer estudo_pequia.glb and .blend.
         Label illustrations and reference models. Translate legenda for the user. Verify price,
         dimensions, base and stock separately. For international listings use idioma."""
         model = modelo_id is not None

@@ -16,6 +16,7 @@ A = HOST + "/catalogo/fotos/DEMO1.webp"
 S = "https://img.arboreal.com.br/arbo-arch/vitrine-20261230/miniaturas/DEMO1-12345678.webp"
 R = "https://img.arboreal.com.br/pecas/01234567-0123-0123-0123-0123456789ab/real.jpg"
 M = HOST + "/modelos/arquivos/images/demo-240-studio.jpg"
+PEQUIA = "https://img.arboreal.com.br/arbo-arch/pequia-"
 
 
 @unittest.skipUnless(importlib.util.find_spec("mcp"), "Install MCP")
@@ -31,11 +32,11 @@ class Visual(unittest.IsolatedAsyncioTestCase):
         self.root = Path(td.name)
         self.item = dict(ITEM, foto_peca=R, apresentacao=dict(ambiente=A, estudio=S),
                          galeria=[dict(tipo="foto_da_peca", url=R)])
-        model = dict(MODELS["itens"][0], url=HOST+"/modelos/demo-240/", arquivos={"studio": M})
+        self.model = dict(MODELS["itens"][0], url=HOST+"/modelos/demo-240/", arquivos={"studio": M})
         self.server = FastMCP("Teste")
         def load(mode):
             if mode == "models":
-                return Catalog(dict(MODELS, itens=[model]), mode)
+                return Catalog(dict(MODELS, itens=[self.model]), mode)
             return Catalog(dict(FEED, itens=[self.item]))
         visual.register(self.server, READ, load, self.root)
         for src in [A, S, R, M]:
@@ -62,6 +63,55 @@ class Visual(unittest.IsolatedAsyncioTestCase):
             self.assertEqual("arbo_arch" in meta, "sku" in args)
             self.assertEqual(data.content[1].mimeType,"image/jpeg")
             self.assertEqual(base64.b64decode(data.content[1].data),FAKE)
+
+    async def test_pequia_study(self):
+        study = PEQUIA + "v3/demo-240-studio.jpg"
+        self.model["estudo_pequia"] = dict(estudio=study, unidade="m", nota="Estudo")
+        # Without a cached preview, the study is reported but the original image never replaces it.
+        result = await self.call(modelo_id="demo-240", vista="estudio")
+        meta = json.loads(result.content[0].text)
+        self.assertEqual(meta["fonte"], study)
+        self.assertFalse(meta["imagem_anexada"])
+        self.assertEqual(len(result.content), 1)
+        jpeg = b"\xff\xd8\xffpequia\xff\xd9"
+        self.path(study).write_bytes(jpeg)
+        result = await self.call(modelo_id="demo-240", vista="estudio")
+        meta = json.loads(result.content[0].text)
+        self.assertEqual(meta["natureza"], "referencia_modelo")
+        self.assertEqual(meta["fonte"], study)
+        self.assertIn("pequiá", meta["legenda"])
+        self.assertIn("fotos de fábrica", meta["legenda"])
+        self.assertNotIn("sku", meta)
+        self.assertEqual(base64.b64decode(result.content[1].data), jpeg)
+        # An invalid study keeps the original reference image and caption.
+        self.model["estudo_pequia"] = dict(estudio=study + "?v=1")
+        meta = json.loads((await self.call(modelo_id="demo-240", vista="estudio")).content[0].text)
+        self.assertEqual(meta["fonte"], M)
+        self.assertNotIn("pequiá", meta["legenda"])
+
+    def test_pequia_versions(self):
+        for code, version, other in [("mj-220", "v2", "v3"), ("mj-240", "v2", "v3"),
+                                     ("curva-270", "v2", "v3"), ("disco-180", "v3", "v2")]:
+            name = f"/{code}-studio.jpg"
+            original = HOST + "/modelos/arquivos/images" + name
+            ambient = original.replace("-studio", "-ambient")
+            item = dict(id=code, arquivos=dict(studio=original, ambient=ambient))
+            self.assertEqual(self.v.model_views(item), dict(ambiente=ambient, estudio=original))
+            good = PEQUIA + version + name
+            item["estudo_pequia"] = dict(estudio=good)
+            self.assertEqual(self.v.model_views(item), dict(ambiente=ambient, estudio=good))
+            for bad in [PEQUIA + other + name, good + "?v=1", good + "#x", good + "\n",
+                        good.replace("https:", "http:"),
+                        good.replace("img.arboreal.com.br", "example.invalid"),
+                        PEQUIA + version + "/outro-180-studio.jpg",
+                        PEQUIA + version + "/../" + version + name, None, 1]:
+                item["estudo_pequia"] = dict(estudio=bad)
+                self.assertEqual(self.v.model_views(item)["estudio"], original, bad)
+            for bad in (None, good, [good]):
+                item["estudo_pequia"] = bad
+                self.assertEqual(self.v.model_views(item)["estudio"], original)
+        unsafe = dict(id="../x", arquivos={}, estudo_pequia=dict(estudio=PEQUIA + "v3/../x-studio.jpg"))
+        self.assertEqual(self.v.model_views(unsafe), {})
 
     async def test_withheld(self):
         from mcp.server.fastmcp.exceptions import ToolError

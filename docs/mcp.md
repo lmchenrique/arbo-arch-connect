@@ -2,7 +2,7 @@
 
 O endereço para um cliente de MCP remoto é `https://www.arboreal.com.br/catalogo-ia/mcp`. Escolha a opção de adicionar servidor compatível com Streamable HTTP, sem chave. Revise quais consultas você autoriza. Acesse o [manual no navegador](https://www.arboreal.com.br/catalogo-ia/#conectar-mcp) se o cliente não oferecer essa função. Esta conexão é opcional. Ela não instala uma extensão no computador.
 
-O serviço tem acesso a dois arquivos públicos de catálogo. Use apenas os termos da peça, medidas livres, folga desejada e preço máximo. Evite incluir dados de quem compra ou imagens da casa. Não envie documentos, chaves, endereços, cadastros ou histórico de atendimento. Prefira a opção [local](../README.md) para processar os parâmetros do projeto no computador do escritório.
+O serviço tem acesso aos catálogos públicos de peças, blocos e encomendas. Use apenas os termos da peça, medidas livres, folga desejada e preço máximo. Evite incluir dados de quem compra ou imagens da casa. Não envie documentos, chaves, endereços, cadastros ou histórico de atendimento. Prefira a opção [local](../README.md) para processar os parâmetros do projeto no computador do escritório.
 
 ## Pedido de um arquiteto
 
@@ -20,7 +20,7 @@ Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/r
 | --- | --- |
 | preparar_orcamento | Prévia Pix no Brasil, links de compra e Arbo Arch. Use apenas códigos escolhidos em conjunto. |
 | consultar_sob_medida | Referências de encomenda e perguntas para a equipe. Sem preço. |
-| preparar_cotacao | Monta uma prévia para até dez códigos diferentes escolhidos pelo visitante. Só lê o catálogo. |
+| preparar_cotacao | Monta uma prévia internacional para até dez códigos diferentes escolhidos pelo visitante. Só lê o catálogo. |
 | montar_projeto | Cruza tipo de móvel, orçamento, dimensões e folga. Compara duas orientações e retorna até cinco opções em estoque, da maior área retangular para a menor e depois pelo menor preço. |
 | buscar_pecas | Filtra por termos, medidas, preço máximo e disponibilidade. Use inicio e limite para consultar até dez de cada vez. |
 | consultar_peca | Retorna os dados do SKU, fotos, página de compra e formatos de projeto disponíveis. Uma ficha histórica não é uma oferta. |
@@ -108,3 +108,12 @@ A mesa MJ-240 ilustra o trajeto. O número de caixas, o prazo, a entrega dentro 
 Em `preparar_orcamento`, passe apenas `{"skus":["DEMO1","DEMO2"]}` (exemplo fictício). Um código equivale a uma unidade. O subtotal não inclui frete ou montagem. A prévia rejeita a lista toda se houver peça sem oferta, duplicação ou catálogo com mais de uma hora. Preserve o fragmento de `url_previa` e o parâmetro de `arbo_arch` de cada item. A página relê o preço, sem gravar um pedido. Use `compra_online` para decidir entre a ficha de compra e o atendimento.
 
 Para encomenda, `consultar_sob_medida` aceita por exemplo `{"termo":"Mesa Curva","inicio":0}`. Avance com `proximo_inicio` até receber null. A referência não confirma o preço ou a viabilidade da medida. A skill inclui o roteiro de atendimento. Nunca envie dados pessoais às ferramentas.
+
+Para testar o [cliente de exemplo](../examples/buyer.py), instale as dependências MCP descritas acima. Experimente com um código que a pessoa escolheu e que ainda esteja disponível.
+
+```shell
+python examples/buyer.py --modelo "Mesa Curva"
+python examples/buyer.py --pecas E3557
+```
+
+Não envie dados pessoais. Um resultado sem referência pede revisão da equipe. Se o estoque mudar, confirme a nova escolha com o comprador.

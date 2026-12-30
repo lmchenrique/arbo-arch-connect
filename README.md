@@ -46,8 +46,9 @@ O [exemplo de integração](examples/cad.py) confere os links, tamanhos e hashes
 | --- | --- |
 | [Produtos](https://www.arboreal.com.br/catalogo-ia/catalogo.json) | SKU, nome, categoria, espécie, acabamento, imagem, medidas, peso, preço, disponibilidade, ficha e vínculo com modelo |
 | [Modelos](https://www.arboreal.com.br/modelos/catalogo.json) | ID permanente do bloco, nome, medidas de referência, imagem e links dos arquivos disponíveis |
+| [Sob medida](https://www.arboreal.com.br/catalogo-ia/sob-medida.json) | Referências, opções e medidas para solicitar uma proposta à equipe |
 
-Os dois arquivos são JSON com `versao: 1` e `itens`. A busca e a paginação acontecem no cliente, sem enviar a descrição da sala ao catálogo. Reutilize a mesma consulta para cada sessão de desenho. Recarregue antes de cotar. Não transforme uma cópia antiga em oferta se a rede falhar.
+Os três arquivos são JSON com `versao: 1` e `itens`. A busca e a paginação acontecem no cliente, sem enviar a descrição da sala ao catálogo. Reutilize a mesma consulta para cada sessão de desenho. Recarregue antes de cotar. Não transforme uma cópia antiga em oferta se a rede falhar.
 
 ```python
 from arbo_arch import Catalog, fit, scene_link

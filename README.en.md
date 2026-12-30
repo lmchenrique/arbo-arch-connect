@@ -61,3 +61,9 @@ Use [compor_ambiente](docs/mcp.md#compor-com-duas-peças) to select a dining tab
 Pass `idioma` when searching for products or models. Check `idioma_modelo` before sharing `modelo_url_localizada` with a designer. That link opens reference files. For purchases, use the SKU page in `url_localizada`.
 
 In `preparar_cotacao`, use `exportacao` to review delivery requirements separately from the product subtotal. `medidas_peca_cm` and `peso_peca_kg` refer to unpacked furniture. Check `origem_peso` and `conferencias_logistica`. Ask logistics about separate packages for items listed under `verificar_carga_especial`. All shipments require packed weights, external dimensions, routing and unloading checks, including when no items are flagged. Destination details belong in the preview.
+
+## Buying in Brazil
+
+Use the [customer page](https://www.arboreal.com.br/catalogo-ia/orcamento/) to prepare editable text for an existing chat. The page is in Portuguese. The [optional skill](skills/arboreal-projetos/SKILL.md) instructs the assistant to respond in the visitor’s language. The MCP connection is separate and read-only.
+
+For a domestic purchase, use `preparar_orcamento` with one to ten stock codes the visitor explicitly selected together. Keep the entire `url_previa` and the `arbo_arch` link of each piece. Do not combine alternatives. The Pix subtotal excludes freight and assembly. For custom furniture, `consultar_sob_medida` returns options without prices. See the [Python example](examples/buyer.py). Do not pass contact details or addresses.

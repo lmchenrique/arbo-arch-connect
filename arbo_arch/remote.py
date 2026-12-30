@@ -16,6 +16,7 @@ from .catalog import BASE, FEEDS, MAX_BYTES, Catalog, FeedError, fit
 from .project import ProjectLimit, brief, select
 from .languages import locale, localize
 from .quote import preview
+from .export_prices import ExportPrices, PATH
 from .purchase import domestic, custom
 from .composition import Room, Style, compose
 
@@ -24,6 +25,9 @@ HOST = "www.arboreal.com.br"
 server = FastMCP(
     "Arbo Arch",
     instructions=(
+        "Use preparar_cotacao for exports with the visitor's chosen moeda_exportacao, even for BRL. "
+        "Use compor_ambiente with orcamento_exportacao and moeda_exportacao for an export budget. "
+        "Never use a Brazilian Pix price as the international offer. Currency is independent of language. "
         "For visual comparisons, show apresentacao.ambiente first, then apresentacao.estudio "
         "for the same SKU. Both are illustrative. Use foto_peca and the listing for real details. "
         "Do not infer dimensions, materials or included accessories from a render. "
@@ -68,6 +72,17 @@ def snapshot(feed="products"):
         raise FeedError(
             "Catálogo sem atualização confirmada. Verifique a ficha antes de cotar."
         ) from None
+
+
+def read_prices():
+    try:
+        with (ROOT / PATH.lstrip("/")).open("rb") as f:
+            raw = f.read(MAX_BYTES + 1)
+        if len(raw) <= MAX_BYTES:
+            return json.loads(raw)
+    except (OSError, ValueError):
+        pass
+    raise FeedError("Tabela internacional indisponível. Confira a prévia.") from None
 
 
 def code(s):
@@ -124,21 +139,27 @@ def compor_ambiente(
     ambiente: Room, largura_cm: Annotated[int, Field(ge=100, le=3000)],
     profundidade_cm: Annotated[int, Field(ge=100, le=3000)],
     folga_cm: Annotated[int, Field(ge=1, le=500)],
-    orcamento_brl: Annotated[float, Field(ge=1, le=10_000_000)],
+    orcamento_brl: Annotated[float, Field(ge=1, le=10_000_000)] | None = None,
     reserva_cadeiras_cm: Annotated[int, Field(ge=0, le=150)] = 0,
     estilo: Style = "combinado", idioma: str = "pt-BR",
     limite: Annotated[int, Field(ge=1, le=5)] = 3,
+    moeda_exportacao: str | None = None, orcamento_exportacao: float | None = None,
 ) -> dict[str, object]:
     """Choose two in-stock pieces for one room, within one budget. Return the full previa link including #v1=.
     jantar = dining table and console, estar = coffee table and armchair, hall = console and bench.
-    Ask for clear width, depth, minimum gap in cm, extra chair allowance around a dining table and total BRL.
+    Ask for clear width, depth, minimum gap in cm, extra chair allowance around a dining table and a shared budget.
     Uses the larger of stock and block in each axis. One shared aisle. No obstacles or door simulation.
     combinado prefers matching wood and finish, organico organic features, retas straight edges, economia lower total.
     Use idioma for the visitor's language (pt-BR, en, es, de, de-AT, de-CH, fr, ru, nl, da, ja).
     Use previa for the localized plan and url_localizada for each product. Use modelo_url_localizada for the design files. Links include room dimensions.
-    Prices are Brazilian Pix references. Quote exports separately. Never send personal information."""
-    return compose(snapshot(), snapshot("models"), ambiente, largura_cm, profundidade_cm,
-                   folga_cm, orcamento_brl, reserva_cadeiras_cm, estilo, idioma, limite)
+    For Brazil use orcamento_brl (Pix). For export omit orcamento_brl and pass both moeda_exportacao
+    (three-letter currency code, even BRL) and orcamento_exportacao. Prices exclude freight and taxes.
+    Portuguese export layouts open the English planner. Keep the complete URL. No personal information."""
+    products = snapshot()
+    prices = ExportPrices(read_prices(), moeda_exportacao, products.timestamp) if moeda_exportacao is not None else None
+    return compose(products, snapshot("models"), ambiente, largura_cm, profundidade_cm,
+                   folga_cm, orcamento_brl, reserva_cadeiras_cm, estilo, idioma, limite,
+                   prices=prices, export_budget=orcamento_exportacao)
 
 
 @server.tool(annotations=READ)
@@ -166,10 +187,12 @@ def consultar_sob_medida(
 
 @server.tool(annotations=READ)
 def preparar_cotacao(
-    skus: Annotated[list[str], Field(min_length=1, max_length=10)], idioma: str = "pt-BR"
+    skus: Annotated[list[str], Field(min_length=1, max_length=10)], idioma: str = "pt-BR",
+    moeda_exportacao: str | None = None,
 ) -> dict[str, object]:
     """Preview an export quote for distinct in-stock SKUs explicitly selected by the visitor.
-    Pass only public codes and language. Show the exact url_previa including its entire fragment for entering destination. No reservation or message.
+    Ask for the currency and pass moeda_exportacao (three letters, including BRL) to obtain export prices.
+    Without it, amounts are Brazilian Pix references only. Never include addresses or personal information. Show the exact url_previa including its entire fragment for entering destination. No reservation or message.
     Use url_projeto for sharing a reusable list without the MCP source marker. Neither link includes the destination.
     Explain which items merit freight or dimension review. Never simulate fit for medidas_em_revisao.
     For delivery questions, link exportacao.demonstracao.url in the visitor's language. The film
@@ -177,7 +200,11 @@ def preparar_cotacao(
     Product weights and sizes are unpacked. Confirm the individual packages with the workshop.
     Do not infer shipping cost, availability of a carrier, delivery inside the home or a guaranteed arrival date.
     """
-    return preview(snapshot(), skus, idioma, mcp=True)
+    products = snapshot()
+    result = preview(products, skus, idioma, mcp=True)
+    if moeda_exportacao is None:
+        return dict(result, mercado="referencia_brasil")
+    return ExportPrices(read_prices(), moeda_exportacao, products.timestamp).quote(result)
 
 
 @server.tool(annotations=READ)

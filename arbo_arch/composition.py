@@ -91,7 +91,7 @@ def affinity(a, b, style):
 
 
 def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, orcamento_brl,
-            reserva_cadeiras_cm=0, estilo="combinado", idioma="pt-BR", limite=3):
+            reserva_cadeiras_cm=0, estilo="combinado", idioma="pt-BR", limite=3, *, prices=None, export_budget=None):
     if ambiente not in PAIRS or estilo not in ("combinado","organico","retas","economia"):
         raise ValueError("Use jantar, estar ou hall e um dos critérios de composição.")
     if not products.timestamp or products.timestamp != models.timestamp:
@@ -102,10 +102,20 @@ def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, o
             raise ValueError(f"Use um inteiro entre {lo} e {hi}.")
     if ambiente != "jantar" and reserva_cadeiras_cm:
         raise ValueError("Reserve espaço extra para as cadeiras apenas no jantar.")
-    budget = cents(orcamento_brl)
-    if budget < 100:
-        raise ValueError("O orçamento mínimo é R$ 1.")
     lang = locale(idioma) or "pt-BR"
+    if prices is not None:
+        if orcamento_brl is not None or prices.timestamp != products.timestamp:
+            raise ValueError("Confira a tabela e use somente o orçamento de exportação.")
+        budget = prices.budget(export_budget)
+        # The Brazilian layout is Pix-only. The international planner has an English edition.
+        if lang == "pt-BR":
+            lang = "en"
+    else:
+        if export_budget is not None:
+            raise ValueError("Informe a moeda de exportação.")
+        budget = cents(orcamento_brl)
+        if budget < 100:
+            raise ValueError("O orçamento mínimo é R$ 1.")
     suffix = "" if lang == "pt-BR" else lang.lower() + "/"
     planner = BASE + "/modelos/composicao/" + suffix
     first,second = PAIRS[ambiente]
@@ -115,6 +125,8 @@ def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, o
         if kind in choices:
             option = eligible(row,models)
             if option:
+                if prices is not None:
+                    option["price"] = prices.amount(row)
                 choices[kind].append(option)
     count_fit = 0
     results = []
@@ -151,7 +163,15 @@ def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, o
                            afinidade=-rank[0],rotacao_conjunto=angle,intervalo_cm=between,
                            menor_folga_lateral_cm=outside,
                            previa=planner+"#v1="+",".join(map(str,fragment))))
-    return dict(gerado_em=products.timestamp, idioma=lang, planejador=planner, fontes=[BASE+p for p in FEEDS.values()],
+        if prices is not None:
+            for row in pair:
+                prices.annotate(row)
+            selection = output[-1]
+            selection.pop("subtotal_brl")
+            selection.pop("saldo_brl")
+            selection.update(subtotal=prices.money(cost), saldo=prices.money(budget-cost),
+                             previa=prices.link(selection["previa"]))
+    result = dict(gerado_em=products.timestamp, idioma=lang, planejador=planner, fontes=[BASE+p for p in FEEDS.values()],
                 ambiente=ambiente,largura_cm=largura_cm,profundidade_cm=profundidade_cm,
                 area_m2=largura_cm*profundidade_cm/10000,folga_cm=folga_cm,
                 reserva_cadeiras_cm=reserva_cadeiras_cm,estilo=estilo,moeda="BRL",
@@ -159,3 +179,11 @@ def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, o
                 criterio="Menor subtotal." if estilo=="economia" else
                 "Preferência de 0 a 2, maior área da primeira peça e menor subtotal. Preferência não é filtro obrigatório.",
                 aviso=CAVEAT)
+    if prices is not None:
+        result.update(prices.info())
+        result["fontes"].append(result["tabela"])
+        result["planejador"] = prices.link(planner)
+        result["aviso"] = CAVEAT.replace("Preços Pix no Brasil, sem frete ou serviços.", result["condicao"])
+    else:
+        result["mercado"] = "brasil"
+    return result

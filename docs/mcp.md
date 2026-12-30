@@ -125,3 +125,11 @@ Em `buscar_pecas`, `testar_espaco`, `montar_projeto` e `compor_ambiente`, a chav
 Exemplo de pedido ao assistente
 
 > Para minha sala de 5 por 4 metros, compare duas mesas de jantar de até R$ 13 mil. Reserve 90 cm de cada lado. Mostre cada mesa no ambiente e isolada, com a foto da peça real, as medidas, o preço e o link para comprar. Avise se a base for apenas ilustrativa.
+
+## Moeda da proposta internacional
+
+A ferramenta `preparar_cotacao` aceita `moeda_exportacao` com o código de três letras escolhido pelo cliente. A moeda independe do idioma. Mesmo que a pessoa queira uma proposta de exportação em reais, informe `BRL`. A resposta inclui os campos `preco`, `subtotal`, `moeda`, `casas`, `data_referencia` e a fonte. O valor não inclui frete, embalagem, montagem ou tributos.
+
+Em `compor_ambiente`, informe `orcamento_exportacao` e `moeda_exportacao` para filtrar as combinações antes de ordenar. Para uma compra no Brasil use apenas `orcamento_brl`. Links de exportação carregam a moeda escolhida antes do fragmento. Sem uma moeda explícita, os valores Pix são somente referências nacionais.
+
+Se a tabela de exportação estiver vencida, se o SKU tiver mudado de preço ou se a versão não coincidir com a do estoque, o conector pede nova consulta. Ele não estima câmbio nem substitui uma moeda por outra.

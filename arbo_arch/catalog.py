@@ -17,7 +17,8 @@ class FeedError(ValueError):
 
 
 def _read(feed):
-    req = Request(BASE + ("/catalogo-ia/sob-medida.json" if feed == "custom" else FEEDS[feed]), headers={
+    aux = {"custom": "/catalogo-ia/sob-medida.json", "export": "/catalogo-ia/exportacao.json"}
+    req = Request(BASE + (aux[feed] if feed in aux else FEEDS[feed]), headers={
         "Accept": "application/json",
         "User-Agent": "ArboArchConnect/0.4 (+https://github.com/lmchenrique/arbo-arch-connect)"
     })

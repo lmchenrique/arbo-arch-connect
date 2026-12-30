@@ -218,3 +218,25 @@ Desde a versão 0.14.0, uma pessoa na Alemanha pode procurar uma mesa circular p
 O teto vale para cada peça antes da paginação. Passe a mesma moeda e o idioma a `consultar_peca` com um SKU retornado. Se o item estiver nulo, procure outra peça. As alternativas têm links separados. Preserve a moeda e o fragmento em `url_previa`. Confira `conferencias_logistica` e peça ao visitante para informar o destino na prévia. O valor cobre o móvel. A equipe confirma embalagem, frete, impostos e prazo após conferir a carga. Nunca envie endereços ao conector.
 
 Ao exportar em reais, informe `moeda_exportacao="BRL"` e use `preco_max_exportacao`. Para uso nacional, omita os dois campos e use `preco_max_brl`. Se os preços e o estoque forem de ciclos diferentes, repita a consulta depois da sincronização. Não substitua o preço de exportação pelo Pix.
+
+## Como pedir uma borda e conferir o tampo
+
+Desde a versão 0.15.0, mantenha a característica da peça em `texto`. Use os campos numéricos para o limite de preço, a largura máxima necessária para a passagem e o número de lugares. Por exemplo, um pedido de jantar para oito com pelo menos uma lateral natural pode ser enviado a `buscar_pecas` assim.
+
+```json
+{
+  "texto": "mesa de jantar com borda natural",
+  "lugares_min": 8,
+  "largura_max_cm": 130,
+  "preco_max_brl": 18000,
+  "somente_estoque": true
+}
+```
+
+- Confira o trecho de borda em `nome`. “Borda natural”, “borda orgânica”, “live edge” e “borde natural” incluem peças com um lado reto e o outro natural. Informe quando as bordas forem mistas. Se o cliente exigir casca, procure “com casca” e especifique “para cima” ou “para baixo” quando necessário.
+- “Borda reta” exige o registro de reta pura. “Borda Clean” e “borda arredondada” são outras classificações. Uma borda arredondada não informa o formato do tampo. Para um tampo circular de jantar, confirme `mesa_redonda`.
+- “Orgânico escuro” descreve o tampo em `caracteristica`. “Óleo natural” descreve o acabamento. “Sem brancal” exige informação expressa na peça. A presença de brancal também precisa estar documentada.
+- Para “sem fenda” ou “sem emenda”, as candidatas são as peças classificadas como Inteiriço. Transmita os avisos de `avisos_ficha` no idioma da conversa. Confirme os detalhes pelas fotos e com a equipe antes de assumir uma condição de fabricação.
+- Se uma busca de Curva ou Cascata voltar vazia, ofereça a consulta sob medida. Um código de modelo 3D associado serve para simulação. Confirme a forma da peça pelo cadastro da própria oferta.
+
+Preserve as restrições em todas as sugestões. Se o pedido citar características incompatíveis, pergunte qual delas é indispensável. Se o cliente aceitar uma alternativa, refaça a busca só com a mudança combinada.

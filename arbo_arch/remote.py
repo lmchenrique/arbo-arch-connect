@@ -139,6 +139,9 @@ def buscar_pecas(
     moeda_exportacao: str | None = None, preco_max_exportacao: float | None = None,
 ) -> dict[str, object]:
     """Find current furniture by type, wood, finish or SKU. Dimensions in cm. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja. Default price is Brazilian Pix without freight. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation.
+    Keep edge and top constraints in texto (e.g. "live edge dining table", "mesa de jantar sem brancal").
+    A natural edge may be one-sided. Check nome, especie and caracteristica. Report avisos_ficha when present.
+    Inteiriço is a catalogue label. Confirm cracks or joins with the team. A linked model is not evidence of shape.
     Round searches return only dining tables with a confirmed outline in mesa_redonda. diametro_teorico is a size reference, never an offer. If excede_limites is true, do not suggest it.
     For delivery outside Brazil pass moeda_exportacao (three-letter currency code, even BRL) and optionally preco_max_exportacao
     in that currency, never preco_max_brl. Export results are always in stock. Each preco excludes packaging, freight and taxes.

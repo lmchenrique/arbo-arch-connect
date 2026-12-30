@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .catalog import Catalog, scene_link
 from .coffee import footprint, place
-from .export_search import search_export
+from .export_search import search_export, with_sofa
 from .project import brief
 
 Distance = Annotated[float, Field(strict=True, gt=0, le=10000, allow_inf_nan=False)]
@@ -45,7 +45,8 @@ def choose(room, products, read_prices, text, domestic_cap, length, width, limit
         result["moeda"] = "BRL"
         result["itens"] = [brief(row) for row in result["itens"]]
     for row in result["itens"]:
-        row["arbo_arch"] = scene_link(row["sku"])
+        row["arbo_arch"] = (with_sofa(row, span, depth, gap, aisle) if currency is not None
+                            else scene_link(row["sku"]))
         row["encaixe_sofa"] = placements[row["sku"]]
     result["espaco_sofa"] = {**room.model_dump(), "profundidade_util_cm": round(depth-gap-aisle, 6)}
     result["criterio_sofa"] = (

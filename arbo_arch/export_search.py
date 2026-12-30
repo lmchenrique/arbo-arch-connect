@@ -1,4 +1,6 @@
 """Search and look up stock pieces at export prices. Pix prices never leave this module."""
+import re
+
 from .catalog import BASE, FEEDS, _positive
 from .export_prices import ExportPrices
 from .languages import locale, localize, parse
@@ -44,6 +46,34 @@ def _preview(products, item, lang):
         return None
 
 
+def visit(item, lang, prices):
+    """Link to a localized, isolated Arbo Arch preview only when a reference and size exist."""
+    model = item.get("modelo_id") or ""
+    if (item.get("tipo_vinculo") != "referencia" or item.get("inclui_base") is False
+            or not re.fullmatch("[a-z0-9-]{1,100}", model)
+            or any(item.get(k) for k in ("revisao_dimensional", "pendencia_medidas",
+                                         "confirmar_medidas", "pendencia_altura"))):
+        return None
+    glb = (item.get("arquivos") or {}).get("glb") or ""
+    if not re.fullmatch(re.escape(BASE) + r"/modelos/arquivos/(?:[a-z]+/)?models/" + re.escape(model) + r"\.glb", glb):
+        return None
+    sizes = [(item.get(key) or {}).get(k) for key in ("medidas_cm", "medidas_referencia_cm")
+             for k in ("comprimento", "largura", "altura")]
+    sizes.extend(v for v in (item.get("perfil_largura_cm") or {}).values() if v is not None)
+    if not all(_positive(v) and v <= 2500 for v in sizes):
+        return None
+    slug = "" if lang == "pt-BR" else lang.lower() + "/"
+    return prices.link(BASE + "/internacional/" + slug + "p/" + item["sku"] + "/#arch")
+
+
+def with_sofa(row, span, depth, gap, aisle):
+    link = row.get("arbo_arch")
+    if not link:
+        return None
+    return link + "=" + ",".join(format(v, ".8f").rstrip("0").rstrip(".") if v else "0"
+                                 for v in (span, depth, gap, aisle))
+
+
 def _row(item, result, prices, lang):
     """Merge public details with one priced preview."""
     quoted = prices.quote(result)
@@ -60,6 +90,7 @@ def _row(item, result, prices, lang):
         # The Portuguese shop page shows the Pix price and checkout.
         "url": link if lang == "pt-BR" else row["url"],
         "url_previa": link,
+        "arbo_arch": visit(item, lang, prices),
     }
 
 

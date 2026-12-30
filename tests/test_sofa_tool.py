@@ -55,6 +55,22 @@ class SofaTool(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 self.remote.buscar_pecas(**opts,preco_max_brl=2000)
 
+    def test_arch_uses_export_page_and_four_distances(self):
+        row=self.feed.get("TEST15")
+        row.update(tipo_vinculo="referencia", modelo_id="mc-120",
+                   arquivos={"glb":"https://www.arboreal.com.br/modelos/arquivos/models/mc-120.glb"},
+                   medidas_referencia_cm=dict(comprimento=120, largura=65, altura=35))
+        with patch.object(self.remote,"snapshot",return_value=self.feed), patch.object(self.remote,"read_prices",return_value=self.book):
+            for lang, slug in [("de-CH","de-ch/"),("pt-BR","")]:
+                opts=dict(idioma=lang, moeda_exportacao="CHF")
+                link="https://www.arboreal.com.br/internacional/"+slug+"p/TEST15/?moeda=CHF#arch"
+                r=self.remote.buscar_pecas(espaco_sofa=self.space, **opts)
+                self.assertEqual(r["itens"][0]["arbo_arch"],link+"=63,230,35,80")
+                self.assertIsNone(r["itens"][1]["arbo_arch"])
+                self.assertEqual(self.remote.consultar_peca("TEST15",**opts)["item"]["arbo_arch"],link)
+            row["arquivos"]["glb"]="https://other.invalid/mc-120.glb"
+            self.assertIsNone(self.remote.consultar_peca("TEST15",**opts)["item"]["arbo_arch"])
+
     def test_constraints(self):
         with patch.object(self.remote,"snapshot",return_value=self.feed):
             for v in ({},dict(self.space,extra=True),dict(self.space,vao_sofa_cm=-1),

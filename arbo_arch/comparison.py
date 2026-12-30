@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from .catalog import BASE, FEEDS, FeedError, fit
 from .export_prices import INVALID, TERMS, ExportPrices
+from .export_search import visit
 from .languages import locale
 from .purchase import domestic
 from .quote import preview
@@ -164,6 +165,8 @@ def compare(products, skus, mercado, *, prices=None, idioma="pt-BR", espaco=None
             row["conferencias_logistica"] = offer["conferencias_logistica"]
         if domestic_market and "arbo_arch" in offer:
             row["arbo_arch"] = offer["arbo_arch"]
+        elif not domestic_market and (scene := visit(item, lang, prices)):
+            row["arbo_arch"] = scene
         if espaco is not None:
             row["encaixe"] = fit(item, *(espaco[k] for k in SPACE))
         if lugares_min is not None:

@@ -270,3 +270,7 @@ Os 63 cm são paralelos ao sofá, já sem passagens laterais. Dos 275 cm à fren
 O filtro avalia cada peça em estoque separadamente, pela largura máxima confirmada. Primeiro tenta o comprimento paralelo ao sofá, depois o giro de 90°. O total considera as duas posições sem contar duas vezes. A lista começa pelas mesas mais compridas. Cada opção contém `encaixe_sofa` com o giro, as dimensões nos eixos do ambiente, a sobra lateral total e a passagem real estimada, além do link `arbo_arch`. O bloco 3D pode ser aproximado.
 
 Sem folgas informadas, pergunte. Aceite zero se for explícito. Os limites de tamanho da peça são filtros adicionais sobre as medidas originais. Para preço Pix no Brasil, omita a moeda de exportação e use `preco_max_brl` se houver teto. Confirme entrega separadamente. Para fazer a conta sem enviar as medidas do cômodo, use o [exemplo local](../examples/coffee.py).
+
+### Prévia de exportação no Arbo Arch Studio
+
+Com `moeda_exportacao`, use o link completo de `itens[].arbo_arch` ou `item.arbo_arch` na língua e moeda da oferta. Se vier nulo, use a ficha e as fotos. Com `espaco_sofa`, o fragmento local `#arch=63,275,35,80` leva as quatro distâncias em cm na ordem trecho livre, profundidade, vão do sofá e passagem oposta. Compartilhe o link com medidas só se o visitante quiser. A prévia recalcula a posição na ficha. O bloco ajustado às dimensões máximas é ilustrativo. Confirme forma, base e acabamento nas fotos. Abrir a cena não cria uma cotação. A entrega no Brasil sem moeda de exportação continua no editor nacional.

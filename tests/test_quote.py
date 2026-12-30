@@ -25,6 +25,16 @@ class Quote(unittest.TestCase):
             self.assertEqual(result["url_previa"], BASE + "/internacional/" +
                              ("" if lang=="pt-BR" else lang.lower()+"/") + "#quote=DEMO1,DEMO2")
 
+    def test_mcp_reference_is_static_and_stays_in_fragment(self):
+        from urllib.parse import urlsplit
+        for lang in LEX:
+            direct = preview(self.feed, ["DEMO1", "demo2"], lang)
+            tool = preview(self.feed, ["DEMO1", "demo2"], lang, mcp=True)
+            link = urlsplit(tool["url_previa"])
+            self.assertFalse(link.query)
+            self.assertEqual(link.fragment, "quote=DEMO1,DEMO2&via=mcp")
+            self.assertEqual(tool, dict(direct, url_previa=direct["url_previa"] + "&via=mcp"))
+
     def test_no_partial_preview(self):
         for opts in [dict(disponibilidade="vendida"),dict(preco_brl=0),dict(preco_brl=True),
                      dict(preco_brl=1.001),dict(preco_brl=float("nan")),dict(foto_peca=None),

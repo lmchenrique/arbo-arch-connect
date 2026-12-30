@@ -44,7 +44,7 @@ def _piece(item, lang):
     }
 
 
-def preview(products, skus, idioma):
+def preview(products, skus, idioma, *, mcp=False):
     lang = locale(idioma) or "pt-BR"
     if (not isinstance(skus, list) or not 1 <= len(skus) <= 10 or
             not all(isinstance(s, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", s) for s in skus) or
@@ -73,7 +73,7 @@ def preview(products, skus, idioma):
                      **({"espessura_cm": _measure(item["espessura_cm"])} if "espessura_cm" in item else {})})
     return {"fonte": BASE + FEEDS["products"], "gerado_em": products.timestamp,
             "idioma": lang, "itens": rows, "subtotal_brl": float(total),
-            "url_previa": base + "#quote=" + ",".join(r["sku"] for r in rows),
+            "url_previa": base + "#quote=" + ",".join(r["sku"] for r in rows) + ("&via=mcp" if mcp else ""),
             "exportacao": {
                 "situacao": "aguarda_cotacao",
                 "frete_incluido": False,

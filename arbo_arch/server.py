@@ -65,11 +65,11 @@ def preparar_cotacao(
     skus: Annotated[list[str], Field(min_length=1, max_length=10)], idioma: str = "pt-BR"
 ) -> dict[str, object]:
     """Preview an export quote for distinct in-stock SKUs explicitly selected by the visitor.
-    Pass only public codes and language. Show url_previa for entering destination. No reservation or message.
+    Pass only public codes and language. Show the exact url_previa including its entire fragment for entering destination. No reservation or message.
     Explain in the visitor language which items merit freight review. Product weights and sizes are unpacked.
     Do not infer shipping cost, availability of a carrier, delivery inside the home or a guaranteed arrival date.
     """
-    return preview(Catalog.load(), skus, idioma)
+    return preview(Catalog.load(), skus, idioma, mcp=True)
 
 
 @server.tool(annotations=READ)

@@ -1,5 +1,7 @@
 # Arbo Arch Connect
 
+[BIM to Brazilian stock](examples/bim.py) · Run `python3 -m examples.bim MJ-240 --comprimento-cm 250 --largura-cm 115 --teto-brl 15000` from the repository root. Limits apply to each piece in centimetres and BRL. Add `--outras-mesas` only if other dining table designs are acceptable. Recheck clearances, supports and height before selecting. Each price is for a separate option in Brazil, excluding delivery and assembly.
+
 [Remote MCP endpoint](docs/mcp.md) · [Example room query](examples/remote.py)
 
 [Show one catalogue view](examples/view.py) with the read-only `ver_imagem` tool. Choose either a stock SKU or a reference model. The room and studio views are illustrations. Check the caption and the original listing before quoting.

@@ -1,5 +1,7 @@
 # Arbo Arch Connect
 
+[Do IFC ao orçamento no Brasil](docs/modelos.md#do-ifc-ao-orçamento) · [Exemplo de seleção por bloco e medidas](examples/bim.py)
+
 [Orçar com ChatGPT ou Claude](https://www.arboreal.com.br/catalogo-ia/orcamento/) · [Ler a skill](skills/arboreal-projetos/SKILL.md) · [Baixar o ZIP](https://www.arboreal.com.br/catalogo-ia/arboreal-projetos.zip)
 
 Copie o texto para a sua conversa ou use a skill nas contas que permitirem o envio de arquivos de instruções. Se quiser consultar o catálogo por MCP, autorize essa conexão separadamente. Acesse os guias de [Skills no ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) e [Skills no Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).

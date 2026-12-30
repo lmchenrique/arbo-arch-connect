@@ -42,6 +42,9 @@ class Composition(unittest.TestCase):
         self.assertEqual(opt["saldo_brl"],0)
         self.assertEqual(opt["pecas"][0]["contorno_cm"],[200,105])
         self.assertTrue(opt["previa"].endswith("#v1=jantar,380,395,75,15,combinado,D01,d01,A01,a01"))
+        self.assertEqual(opt['orcamento_projeto'], BASE + "/catalogo-ia/orcamento/#pecas=D01,A01&scene=" +
+                         opt['previa'].split('#v1=')[1])
+        self.assertNotIn('2900',opt['orcamento_projeto'])
         self.assertEqual(self.calc(395,380,75,2900.15,15)["opcoes"][0]["rotacao_conjunto"],90)
         self.assertEqual(self.calc(380,394,75,2900.15,15)["total"],0)
         self.assertEqual(self.calc(379,395,75,2900.15,15)["total"],0)

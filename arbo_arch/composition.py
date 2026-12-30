@@ -163,6 +163,13 @@ def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, o
                            afinidade=-rank[0],rotacao_conjunto=angle,intervalo_cm=between,
                            menor_folga_lateral_cm=outside,
                            previa=planner+"#v1="+",".join(map(str,fragment))))
+        raw = ",".join(map(str,fragment))
+        codes = fragment[6] + "," + fragment[8]
+        if prices is None:
+            request = BASE + "/catalogo-ia/orcamento/#pecas=" + codes
+        else:
+            request = prices.link(BASE + "/internacional/" + suffix) + "#quote=" + codes + "&via=mcp"
+        output[-1]["orcamento_projeto"] = request + "&scene=" + raw
         if prices is not None:
             for row in pair:
                 prices.annotate(row)

@@ -33,6 +33,16 @@ Substitua `CODIGO` pelo `sku` retornado. No exemplo, sobram 440 × 330 cm livres
 
 Para buscar em outro idioma, use por exemplo `arbo-arch search 'table à manger' --idioma fr`. Confira o [exemplo e a lista de idiomas](docs/mcp.md#fichas-por-idioma). O preço brasileiro não inclui entrega internacional.
 
+## Mesa de centro diante do sofá
+
+Rode o [exemplo para escritórios](examples/coffee.py) na raiz do projeto. Neste exemplo, o trecho livre em frente ao sofá mede 160 cm sem os corredores laterais. Há 178 cm até o obstáculo oposto. Ao reservar 35 cm junto ao sofá e 80 cm para passar do outro lado, sobram 160 × 63 cm para uma mesa.
+
+```sh
+python -m examples.coffee --span 160 --depth 178 --sofa-gap 35 --aisle 80 --currency CHF --lang de-CH
+```
+
+As folgas são escolhas deste exemplo. O script compara as duas orientações com a largura máxima da peça e cruza o [índice de mesas de centro](https://www.arboreal.com.br/catalogo-ia/colecoes/coffee-tables.json) com o estoque e a cotação. As medidas da sala ficam no seu computador. Confira as portas, a altura e o alcance sentado. Para limitar o valor por peça, acrescente `--budget 2000` na moeda selecionada. Cada alternativa tem uma prévia de orçamento e um link do Arbo Arch. Confirme embalagem, frete e impostos à parte.
+
 ## Da sala ao orçamento internacional
 
 Rode o [exemplo de seleção por lugares](examples/dining.py) na raiz do projeto. Para uma sala livre de 400 × 281 cm e oito pessoas, com limite de 3.000 francos suíços por mesa, use

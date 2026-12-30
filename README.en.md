@@ -10,6 +10,16 @@
 
 Use this read-only Python client to look up Brazilian furniture by SKU, compare its footprint with an available floor area, and link a real product to a reusable reference model. A model can outlive a one-off piece.
 
+## Coffee tables in front of a sofa
+
+Run the [coffee table example](examples/coffee.py) from the project root. In this example the sofa faces a clear span of 160 cm, excluding side aisles. The obstacle opposite is 178 cm away. Reserving 35 cm by the sofa and an 80 cm aisle leaves a 160 × 63 cm footprint.
+
+```sh
+python -m examples.coffee --span 160 --depth 178 --sofa-gap 35 --aisle 80 --currency CHF --lang de-CH
+```
+
+Choose gaps for the actual room. The script tests both orientations at the widest point and checks the [collection](https://www.arboreal.com.br/catalogo-ia/colecoes/coffee-tables.json) against current inventory and export prices. Measurements stay on your device. Check doors, height and seated reach. Add `--budget 2000` to cap the price per piece in the selected currency. Each alternative links to a quote preview and Arbo Arch. Confirm packing, freight and taxes separately.
+
 ## From a dining room to an export estimate
 
 Run the [dining example](examples/dining.py) from the project root. This example asks for eight seats in a clear 400 × 281 cm room with a CHF 3,000 budget per table.

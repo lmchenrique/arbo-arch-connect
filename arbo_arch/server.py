@@ -90,7 +90,9 @@ def compor_ambiente(
     Use previa for the localized plan and url_localizada for each product. Use modelo_url_localizada for the design files. Links include room dimensions.
     For Brazil use orcamento_brl (Pix). For export omit orcamento_brl and pass both moeda_exportacao
     (three-letter currency code, even BRL) and orcamento_exportacao. Prices exclude freight and taxes.
-    Portuguese export layouts open the English planner. Keep the complete URL. No personal information."""
+    After the visitor chooses one layout, offer its complete orcamento_projeto to review that pair.
+    It includes room dimensions and references, never the budget. Only the visitor can opt into attaching the plan.
+    The currency query selects export prices even on Portuguese layouts. Keep the complete URL. No personal information."""
     products = Catalog.load()
     prices = ExportPrices(_read("export"), moeda_exportacao, products.timestamp) if moeda_exportacao is not None else None
     return compose(products, Catalog.load("models"), ambiente, largura_cm, profundidade_cm,

@@ -119,3 +119,5 @@ Em `preparar_cotacao`, o objeto `exportacao` separa a triagem logística do subt
 Para consultar onde ver os móveis da [Loja Conceito em São Paulo](https://www.arboreal.com.br/loja-conceito#loja), use `preparar_visita(destino="loja", skus=["E6191"], idioma="pt-BR")`. Confira o estoque antes de usar o código deste exemplo. Para conhecer a [fábrica de Indaiatuba](https://www.arboreal.com.br/loja-conceito#fabrica), use `destino="fabrica"`. A fábrica recebe visitas mediante agendamento. Sem códigos, a consulta devolve a localização e o link geral.
 
 Conserve o fragmento completo de `url_visita`. Ele leva até dez códigos públicos diferentes. A página confere o estoque novamente e permite escolher quais peças mencionar. A pessoa decide se envia a mensagem. A equipe confirma o horário e se a peça está no local. A consulta não agenda nem reserva.
+
+Depois da escolha de um par, abra o campo `orcamento_projeto` de `compor_ambiente` com o fragmento inteiro. O link leva os dois códigos e os dados da planta à prévia nacional ou internacional. O limite de gasto fica fora. O visitante escolhe se quer incluir a planta na solicitação.

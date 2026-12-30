@@ -71,7 +71,10 @@ class PriceBook(TestCase):
         self.assertEqual(one['saldo'], 0)
         self.assertNotIn('subtotal_brl',one)
         self.assertNotIn('preco_brl',one['pecas'][0])
-        self.assertIn('/en/?moeda=USD#v1=',one['previa'])
+        self.assertIn('/composicao/?moeda=USD#v1=',one['previa'])
+        self.assertTrue(one['orcamento_projeto'].endswith(
+            '/internacional/?moeda=USD#quote=D01,A02&via=mcp&scene='+one['previa'].split('#v1=')[1]))
+        self.assertNotIn('378',one['orcamento_projeto'])
         self.assertEqual(room(407.07)['total'], 2)
         with self.assertRaises(ValueError):
             room(1000,1000)

@@ -45,6 +45,17 @@ O cálculo fica no seu computador. Ele usa a largura máxima, gira o retângulo 
 
 A [coleção de jantar](https://www.arboreal.com.br/catalogo-ia/colecoes/dining-tables.json) traz exemplos por capacidade. O script verifica preço e estoque no catálogo e busca outras opções mesmo quando o exemplo não cabe. Compara primeiro a capacidade mais próxima do mínimo, depois a maior folga disponível e o menor preço. Cada uma das até três opções tem sua própria prévia. Confira a foto e a medida do SKU, pois o bloco 3D pode representar apenas o modelo padrão. Embalagem, frete e impostos dependem da cotação.
 
+## Peças sob encomenda em outros idiomas
+
+Use o [exemplo de encomenda](examples/custom.py) na raiz do projeto. A primeira consulta baixa o [índice japonês](https://www.arboreal.com.br/catalogo-ia/colecoes/made-to-order-ja.json) e pesquisa no computador. A segunda requer a instalação com a opção `mcp` e consulta a ferramenta pública `consultar_sob_medida` pelo código.
+
+```sh
+python -m examples.custom --lang ja --search 'ダイニングテーブル Curva'
+python -m examples.custom --lang ja --id S005
+```
+
+O [link da Mesa Curva](https://www.arboreal.com.br/internacional/ja/made-to-order/#S005) abre a peça para o cliente informar as medidas. O programa compara nome original, código e endereço brasileiro. A imagem ambientada pode ser uma simulação. Os modelos 3D são aproximações. A oficina confirma o desenho, os materiais e a viabilidade e calcula preço, embalagem, frete, tributos e prazo. O exemplo não envia mensagens nem cria pedidos.
+
 ## DWG por modelo ou por peça
 
 Com o SDK instalado, rode um dos exemplos na raiz do repositório. Escolha um nome de destino novo.

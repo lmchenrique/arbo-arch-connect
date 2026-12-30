@@ -1,0 +1,20 @@
+"""FreeCAD macro. The catalogue STL is a Z-up reference mesh in millimetres."""
+from pathlib import Path
+import FreeCAD as App
+import FreeCADGui as Gui
+import Mesh
+from PySide import QtGui
+
+result = QtGui.QFileDialog.getOpenFileName(None, "Arbo Arch", "", "STL (*.stl)")
+path = result[0] if isinstance(result, tuple) else result
+if path:
+    shape = Mesh.Mesh(path)
+    if shape.CountFacets < 1:
+        raise ValueError("No geometry.")
+    doc = App.newDocument("ArboArch")
+    ref = doc.addObject("Mesh::Feature", "ArboArch")
+    ref.Label = "Arbo Arch | " + Path(path).stem
+    ref.Mesh = shape
+    doc.recompute()
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()

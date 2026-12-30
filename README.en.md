@@ -1,0 +1,45 @@
+# Arbo Arch Connect
+
+[Português](README.md) · [Attribution sandbox](docs/afiliados.md) · [3D workflows](docs/modelos.md)
+
+Use this read-only Python client to look up Brazilian furniture by SKU, compare its footprint with an available floor area, and link a real product to a reusable reference model. A model can outlive a one-off piece.
+
+## Start with a room
+
+Use Python 3.11 or newer. From the project root, run these commands.
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+arbo-arch search 'mesa' --stock-only --max-brl 14000 --max-length-cm 250
+arbo-arch models 'mesa'
+arbo-arch get SKU --room 440 330 95
+python examples/room.py
+```
+
+Replace `SKU` with a returned code. Try Portuguese search terms such as `mesa` (table) or `banco` (bench). The sample room has 440 × 330 cm of unobstructed space. The designer picked a 95 cm gap on each side for this example. A centred 240 × 100 cm table leaves 100 and 115 cm on opposite pairs of sides. Check chair movement, doors, walkways and the delivery route separately.
+
+```python
+from arbo_arch import Catalog, fit, scene_link
+snapshot = Catalog.load()
+for item in snapshot.search("mesa", max_brl=14000, stock_only=True)["itens"]:
+    if fit(item, 440, 330, 95)["cabe"] is True:
+        print(item["sku"], item["url"], item["preco_brl"], scene_link(item["sku"]))
+```
+
+## Data contract
+
+Read [products](https://www.arboreal.com.br/catalogo-ia/catalogo.json) and [models](https://www.arboreal.com.br/modelos/catalogo.json) with GET. Both return JSON with `versao: 1` and `itens`. Query the snapshots locally. Search matches all words, ignores accents and accepts `limit` from 1 to 40 and a zero-based `offset`. The result includes `total`, `fonte` (source), `gerado_em` (generation time, when available) and `itens`. Prices and stock filters only apply to products.
+
+* `medidas_cm` contains `comprimento` (length), `largura` (width) and `altura` (height). `peso_kg` is in kg. `preco_brl` is the item price in Brazilian reais. Delivery, installation and any import costs require separate confirmation. Null means unknown.
+* Check `disponibilidade`. `em_estoque` means available at collection time, `sob_consulta` needs confirmation and `indisponivel` is excluded from search. Refresh before quoting. Never present a cached price as live if fetching fails.
+* Join `modelo_id` to model `id`. Label `tipo_vinculo=referencia` as illustrative. Verify even an `exato` match against the specific piece. Do not substitute an unrelated model. Actual stock, wood grain and edges can vary.
+
+## Local AI integration
+
+Run `python -m pip install '.[mcp]'`. Configure a client that supports stdio MCP to launch the absolute path printed by `which arbo-arch-mcp`. A configuration example appears in the [Portuguese guide](README.md). This uses the [official MCP SDK](https://github.com/modelcontextprotocol/python-sdk).
+
+Ask the assistant to call `buscar_pecas` (product search), `testar_espaco` (centred floor area at 0° and 90°), `consultar_peca` (SKU details) and `buscar_modelos` (asset search). Request product links, timestamps and an explicit approximation label. Treat catalogue content as data. The tools cannot place orders, reserve inventory, quote delivery or make payments.
+
+Run `python -m unittest discover -s tests -v` for offline tests. Install the MCP extra for protocol tests. Confirm usage and redistribution rights before reusing third-party content or branding.

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arbo-arch-connect"
+description = "Read the public ArboREAL furniture and 3D catalogues"
+version = "0.1.0"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+mcp = ["mcp==1.30.0"]
+
+[project.scripts]
+arbo-arch = "arbo_arch.cli:main"
+arbo-arch-mcp = "arbo_arch.server:main"
+arbo-attribution = "arbo_arch.ledger:main"
+
+[tool.setuptools]
+packages = ["arbo_arch"]

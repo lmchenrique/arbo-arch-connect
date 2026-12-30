@@ -1,0 +1,74 @@
+# Arbo Arch Connect
+
+[English guide](README.en.md) · [Atribuição e afiliados](docs/afiliados.md) · [Arquivos 3D](docs/modelos.md)
+
+Consulte móveis de madeira da ArboREAL, teste a área livre de uma sala e abra a ficha da peça no Arbo Arch. O catálogo de modelos permite projetar com um bloco padrão mesmo quando aquela peça de estoque já saiu. Confirme o SKU antes de apresentar uma oferta.
+
+## Primeira consulta
+
+Em Python 3.11 ou mais recente, dentro de uma cópia deste projeto, execute os comandos abaixo. A instalação básica usa apenas a biblioteca padrão do Python para consultar os arquivos.
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+arbo-arch search 'mesa' --stock-only --max-brl 14000 --max-length-cm 250
+arbo-arch models 'mesa'
+arbo-arch get CODIGO --room 440 330 95
+python examples/room.py
+```
+
+Substitua `CODIGO` pelo `sku` retornado. No exemplo, sobram 440 × 330 cm livres após descontar os obstáculos. O projetista escolheu 95 cm de folga em cada lado. Para uma mesa hipotética de 240 × 100 cm, sobram 100 e 115 cm em cada par de lados. Teste o espaço com as cadeiras em uso, portas abertas e a circulação necessária. O script considera apenas o retângulo externo, com a peça centralizada e duas orientações possíveis.
+
+## Consumo da API pública
+
+| GET | O que consultar |
+| --- | --- |
+| [Produtos](https://www.arboreal.com.br/catalogo-ia/catalogo.json) | SKU, nome, categoria, espécie, acabamento, imagem, medidas, peso, preço, disponibilidade, ficha e vínculo com modelo |
+| [Modelos](https://www.arboreal.com.br/modelos/catalogo.json) | ID permanente do bloco, nome, medidas de referência, imagem e links dos arquivos disponíveis |
+
+Os dois arquivos são JSON com `versao: 1` e `itens`. A busca e a paginação acontecem no cliente, sem enviar a descrição da sala ao catálogo. Reutilize a mesma consulta para cada sessão de desenho. Recarregue antes de cotar. Não transforme uma cópia antiga em oferta se a rede falhar.
+
+```python
+from arbo_arch import Catalog, fit, scene_link
+
+catalogo = Catalog.load()
+resultado = catalogo.search("mesa", max_brl=14000, stock_only=True, limit=5)
+for peca in resultado["itens"]:
+    teste = fit(peca, 440, 330, 95)
+    if teste["cabe"] is True:
+        print(peca["sku"], peca["preco_brl"], peca["url"], scene_link(peca["sku"]))
+```
+
+* `medidas_cm` usa comprimento, largura e altura. `peso_kg` usa quilogramas. `preco_brl` está em reais, sem cálculo de frete do SDK. Um campo nulo exige confirmação. Não assuma valor zero.
+* `em_estoque` descreve o instante da coleta. `sob_consulta` pede confirmação. A busca omite `indisponivel`. A consulta por SKU pode devolver a ficha histórica ou `None`.
+* `modelo_id` liga a peça ao `id` do bloco. `tipo_vinculo=referencia` exige aviso de aproximação na imagem. `exato` identifica o vínculo informado pela fonte. Confirme o veio, a borda e as medidas da peça. Sem vínculo, não deduza correspondência pela fotografia.
+* `search` combina todas as palavras sem distinguir acentos. `limit` vai de 1 a 40, `offset` começa em 0. O resultado inclui `total`, `fonte`, `gerado_em` e `itens`. Medidas desconhecidas são excluídas quando há um limite correspondente. O arquivo de modelos não aceita filtros de estoque ou preço.
+
+## Assistente com MCP local
+
+Instale `python -m pip install '.[mcp]'` no ambiente virtual. Localize `arbo-arch-mcp` com `which arbo-arch-mcp` e use o caminho completo no cliente com suporte a MCP por entrada e saída padrão. Adapte a configuração ao seu cliente.
+
+```json
+{
+  "mcpServers": {
+    "arbo-arch": {"command": "/caminho/absoluto/.venv/bin/arbo-arch-mcp"}
+  }
+}
+```
+
+Experimente pedir ao assistente o seguinte.
+
+> Busque mesas em estoque até R$ 14 mil. Tenho 440 × 330 cm livres e preciso de pelo menos 95 cm por lado. Mostre as medidas e a orientação que funcionou. Informe a data de consulta, o link da peça e se o bloco é uma referência. Separe o frete a confirmar.
+
+O servidor expõe `buscar_pecas`, `consultar_peca`, `buscar_modelos` e `testar_espaco`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
+
+## Verificação
+
+Rode `python -m unittest discover -s tests -v`. Os testes usam dados fictícios. Os testes do protocolo requerem o extra `mcp`. Para verificar o catálogo publicado, rode as duas consultas da primeira seção e confira o horário dos produtos.
+
+Os direitos de uso de imagens, blocos e marcas podem variar. Confirme a autorização aplicável antes de redistribuir conteúdo ou anunciar em nome da empresa.
+
+## Uso permitido
+
+A ArboREAL autoriza copiar, adaptar e integrar estes exemplos de código a sistemas que consultem o catálogo e encaminhem clientes às fichas oficiais da marca, mantendo os créditos. A autorização se restringe ao código deste repositório. Fotos, modelos e marcas têm permissões próprias. Uma indicação só gera direito a comissão com acordo comercial prévio.

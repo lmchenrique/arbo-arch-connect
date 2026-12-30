@@ -135,3 +135,23 @@ class Languages(unittest.TestCase):
         )
         self.assertEqual(m.search("mj-240")["total"], 1)
         self.assertEqual(m.search("Обеденный стол")["total"], 2)
+
+
+class BlockLinks(unittest.TestCase):
+    def test_stock_and_reference(self):
+        base = 'https://www.arboreal.com.br/modelos/'
+        pt = base + 'mj-240/'
+        ch = base + 'de-ch/mj-240/'
+        pages = {'de-CH': ch}
+        sample = dict(id='mj-240', url=pt, paginas_por_idioma=pages)
+        stock = dict(DINING, modelo_url=pt, modelo_id='mj-240',
+                     modelos_por_idioma=pages, tipo_vinculo='referencia')
+        for obj in (sample, stock):
+            self.assertEqual(localize(obj, 'de-CH')['modelo_url_localizada'], ch)
+            self.assertEqual(localize(obj, 'fr')['idioma_modelo'], 'pt-BR')
+            self.assertNotIn('idioma_modelo', obj)
+        for invalid in ('https://example.org', ch + '?id=1', ch.replace('240', '250')):
+            pages['de-CH'] = invalid
+            self.assertEqual(localize(stock, 'de-CH')['modelo_url_localizada'], pt)
+        self.assertNotIn('idioma_modelo', localize(dict(stock, tipo_vinculo=None), 'en'))
+        self.assertNotIn('idioma_modelo', localize(dict(sample, id='../foo'), 'en'))

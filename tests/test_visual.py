@@ -63,6 +63,18 @@ class Visual(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(data.content[1].mimeType,"image/jpeg")
             self.assertEqual(base64.b64decode(data.content[1].data),FAKE)
 
+    async def test_withheld(self):
+        from mcp.server.fastmcp.exceptions import ToolError
+        # Even if the previous JPEG remains cached, it must never be served for review.
+        self.item["apresentacao"]["estudio_em_revisao"] = True
+        for view in ("ambiente", "fabrica"):
+            response = await self.call(sku="DEMO1", vista=view)
+            meta = json.loads(response.content[0].text)
+            self.assertTrue(meta["imagem_anexada"])
+            self.assertEqual(meta["vistas_disponiveis"], ["ambiente", "fabrica"])
+        with self.assertRaises(ToolError):
+            await self.call(sku="DEMO1", vista="estudio")
+
     async def test_no_inference(self):
         for flag, gallery in [(True,self.item["galeria"]), (False,[])]:
             self.item.update(imagem_representativa=flag, galeria=gallery)

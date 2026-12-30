@@ -19,6 +19,12 @@ Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/r
 
 Os filtros aceitam termos em português e alguns equivalentes, como dining table, bench e coffee table. As dimensões estão em centímetros. Confirme o valor em reais na ficha antes de apresentar a proposta. O custo mostrado corresponde ao pagamento por Pix, sem transporte. Confira se a foto mostra a peça específica. O bloco padrão pode ter tamanho, cor ou desenho diferentes. Não use o arquivo como instrução de fabricação.
 
+## Tampo com borda natural
+
+A largura comercial pode ser menor que a largura máxima. Use medidas_cm.largura para testar a passagem. A ferramenta consultar_peca mostra o perfil_largura_cm quando há medidas detalhadas. Se o campo faltar, confira a maior largura com a fábrica. Uma pendencia_medidas ou dimensão nula deixa a validação em aberto. Não use a medida do bloco de referência como medida da peça real.
+
+Veja as duas plantas no [estudo de retrofit do apartamento](https://www.arboreal.com.br/projetos/estudos/retrofit-sala-jantar-apartamento-sp/). A consulta de 30 de dezembro de 2026 mostra como uma diferença de 19 cm entre peça e modelo altera as passagens laterais. Os preços da página registram aquela data.
+
 ## Operação
 
 O serviço não precisa de login. A interface remota responde por POST com o [protocolo MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Não oferece eventos contínuos por GET. A comunicação é sem estado. O catálogo não recebe carrinho, pedido, reserva ou crédito. Em caso de indisponibilidade do arquivo, dados de estoque com mais de uma hora ou erro de leitura, a consulta falha. Não reapresente um valor guardado como preço atual. Limite de 16 KiB por pedido. Se o serviço responder 429, espaçar as consultas e tentar novamente.

@@ -106,6 +106,8 @@ def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, o
     if budget < 100:
         raise ValueError("O orçamento mínimo é R$ 1.")
     lang = locale(idioma) or "pt-BR"
+    suffix = "" if lang == "pt-BR" else lang.lower() + "/"
+    planner = BASE + "/modelos/composicao/" + suffix
     first,second = PAIRS[ambiente]
     choices = {first:[],second:[]}
     for row in products.items.values():
@@ -148,8 +150,8 @@ def compose(products, models, ambiente, largura_cm, profundidade_cm, folga_cm, o
         output.append(dict(pecas=pair,subtotal_brl=cost/100,saldo_brl=(budget-cost)/100,
                            afinidade=-rank[0],rotacao_conjunto=angle,intervalo_cm=between,
                            menor_folga_lateral_cm=outside,
-                           previa=BASE+"/modelos/composicao/#v1="+",".join(map(str,fragment))))
-    return dict(gerado_em=products.timestamp, fontes=[BASE+p for p in FEEDS.values()],
+                           previa=planner+"#v1="+",".join(map(str,fragment))))
+    return dict(gerado_em=products.timestamp, idioma=lang, planejador=planner, fontes=[BASE+p for p in FEEDS.values()],
                 ambiente=ambiente,largura_cm=largura_cm,profundidade_cm=profundidade_cm,
                 area_m2=largura_cm*profundidade_cm/10000,folga_cm=folga_cm,
                 reserva_cadeiras_cm=reserva_cadeiras_cm,estilo=estilo,moeda="BRL",

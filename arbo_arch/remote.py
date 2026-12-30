@@ -130,7 +130,9 @@ def compor_ambiente(
     Ask for clear width, depth, minimum gap in cm, extra chair allowance around a dining table and total BRL.
     Uses the larger of stock and block in each axis. One shared aisle. No obstacles or door simulation.
     combinado prefers matching wood and finish, organico organic features, retas straight edges, economia lower total.
-    Language applies to item links. The interactive 3D preview is in Portuguese. Do not send personal information."""
+    Use idioma for the visitor's language (pt-BR, en, es, de, de-AT, de-CH, fr, ru, nl, da, ja).
+    Use previa for the localized plan and url_localizada for each product. Links include room dimensions.
+    Prices are Brazilian Pix references. Quote exports separately. Never send personal information."""
     return compose(snapshot(), snapshot("models"), ambiente, largura_cm, profundidade_cm,
                    folga_cm, orcamento_brl, reserva_cadeiras_cm, estilo, idioma, limite)
 

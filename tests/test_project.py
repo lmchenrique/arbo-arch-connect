@@ -7,6 +7,18 @@ from arbo_arch.project import select
 
 
 class Project(unittest.TestCase):
+    def test_cad_units_and_different_thickness(self):
+        units = {"dwg": "mm", "dwg_3d": "mm", "glb": "m"}
+        piece = dict(ITEM, espessura_cm=6, espessura_referencia_cm=8, unidades_arquivos=units)
+        for lang in ("pt-BR", "en", "de-CH"):
+            result = select(Catalog(dict(FEED, itens=[piece])), "DEMO1",
+                            440, 300, 100, 1000, idioma=lang)
+            row = result["itens"][0]
+            self.assertEqual(row["unidades_arquivos"], units)
+            self.assertEqual((row["espessura_cm"], row["espessura_referencia_cm"]), (6, 8))
+        old = select(Catalog(FEED), "mesa", 440, 300, 100, 1000)["itens"][0]
+        self.assertNotIn("unidades_arquivos", old)
+
     def test_bounds(self):
         for text in ("mesa", "Mesas de madeira maciça", "table", "DEMO1"):
             r = select(Catalog(FEED), text, 440, 300, 100, 1000)

@@ -47,6 +47,8 @@ def brief(item):
         "pendencia_medidas",
         "perfil_largura_cm",
         "espessura_cm",
+        "espessura_referencia_cm",
+        "unidades_arquivos",
         "inclui_base",
         "pendencia_altura",
         "imagem_representativa",

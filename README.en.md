@@ -22,6 +22,17 @@ Room measurements stay local. The script checks both orientations using the wide
 
 The [dining collection](https://www.arboreal.com.br/catalogo-ia/colecoes/dining-tables.json) includes examples by seating capacity. The script checks stock and export prices and considers other pieces even when the example does not fit. It ranks by closest capacity above or equal to the minimum, then by largest minimum clearance and lowest price. Up to three separate previews are returned. Check the stock photo and SKU dimensions as the 3D model may be a reference. Confirm packing, freight and taxes separately.
 
+## Made-to-order references
+
+Run the [custom design example](examples/custom.py) from the repository root. The first command downloads the [Japanese index](https://www.arboreal.com.br/catalogo-ia/colecoes/made-to-order-ja.json) and searches locally. The second requires the `mcp` extra. It calls the public `consultar_sob_medida` tool with the design ID only.
+
+```sh
+python -m examples.custom --lang ja --search 'ダイニングテーブル Curva'
+python -m examples.custom --lang ja --id S005
+```
+
+The program checks the ID, original name and Brazilian reference URL. Open the [Curva table](https://www.arboreal.com.br/internacional/ja/made-to-order/#S005) to enter dimensions. Check the reference photo against the illustrated cover. The 3D models are approximate. Ask the workshop to confirm materials, feasibility, pricing, packing, freight, taxes and timing. This example sends no messages and places no orders.
+
 ## CAD files for a selected model
 
 After installing the project, run `python -m examples.cad --model mj-300 room.zip` from the repository root. Or select an associated SKU with `python -m examples.cad --sku E3557 selection.zip`. Use a new output file. The [example](examples/cad.py) verifies each download against the manufacturer’s index and keeps reference dimensions separate from the product. Both DWGs use millimeters. The catalogue uses centimeters. Keep the ArboREAL attribution and check the actual piece before quoting. These are design references only. Manufacturing and asset resale are prohibited.

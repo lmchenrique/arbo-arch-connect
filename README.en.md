@@ -49,3 +49,7 @@ Run `python -m unittest discover -s tests -v` for offline tests. Install the MCP
 ## International quotes
 
 After the visitor picks specific pieces, call `preparar_cotacao` with one to ten distinct public SKUs and an optional language such as `en`. Keep the entire `url_previa`, including the fragment. The preview is separate from any existing list. The visitor can enter the destination on the site, review stock and prices, then download the summary or open WhatsApp. Never pass addresses or personal data to the tool. The Brazilian Pix subtotal excludes packing, freight and import costs. No reservation, checkout or message is created.
+
+## Plan a room with two pieces
+
+Use [compor_ambiente](docs/mcp.md#compor-com-duas-peças) to select a dining table and console, coffee table and armchair, or console and bench under a single BRL budget. Pass clear measurements and gaps in cm. Each [preview](https://www.arboreal.com.br/modelos/composicao/) shows a floor plan and two unscaled reference models. Share the full URL only if the recipient can see the room dimensions. It excludes your budget. Confirm price, access and delivery separately.

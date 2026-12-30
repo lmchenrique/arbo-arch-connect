@@ -19,7 +19,7 @@ class FeedError(ValueError):
 def _read(feed):
     req = Request(BASE + FEEDS[feed], headers={
         "Accept": "application/json",
-        "User-Agent": "ArboArchConnect/0.3 (+https://github.com/lmchenrique/arbo-arch-connect)"
+        "User-Agent": "ArboArchConnect/0.4 (+https://github.com/lmchenrique/arbo-arch-connect)"
     })
     try:
         with urlopen(req, timeout=12) as response:

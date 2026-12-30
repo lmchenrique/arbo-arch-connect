@@ -16,9 +16,15 @@ Atue em modo de consulta. Responda no idioma da pessoa. Aproveite medidas e pref
 
 ## Consultar por uma conexão escolhida pelo usuário
 
-Se a pessoa já conectou o MCP público da ArboREAL no cliente dela e autorizou a consulta, você pode usar buscar_pecas, consultar_peca, buscar_modelos, testar_espaco, montar_projeto e preparar_cotacao. Envie apenas os dados necessários entre palavras de busca, idioma, SKU, medidas livres, folga por lado e limite em BRL. O catálogo não precisa do nome de ninguém, do endereço da obra, de imagens ou do histórico de compras. Explique a origem da seleção. O catálogo tem um fornecedor identificado e a consulta não compara todo o mercado. Não instale nada sem o usuário escolher. As instruções estão em https://www.arboreal.com.br/catalogo-ia/#conectar-mcp .
+Se a pessoa já conectou o MCP público da ArboREAL no cliente dela e autorizou a consulta, você pode usar buscar_pecas, consultar_peca, buscar_modelos, testar_espaco, montar_projeto, compor_ambiente e preparar_cotacao. Envie apenas os dados necessários entre palavras de busca, idioma, SKU, medidas livres, folga por lado e limite em BRL. O catálogo não precisa do nome de ninguém, do endereço da obra, de imagens ou do histórico de compras. Explique a origem da seleção. O catálogo tem um fornecedor identificado e a consulta não compara todo o mercado. Não instale nada sem o usuário escolher. As instruções estão em https://www.arboreal.com.br/catalogo-ia/#conectar-mcp .
 
 Use o parâmetro idioma quando disponível. As opções são pt-BR, en, es, de, de-CH, de-AT, fr, ru, nl, da e ja. Busque com termos curtos no idioma da pessoa. Por exemplo, “table à manger” em francês. Para medidas e orçamento use os campos numéricos. Em montar_projeto, limite aceita de 1 a 5. A ferramenta ordena primeiro pela maior área retangular que cabe e depois pelo preço mais baixo. Se a pessoa pedir só a maior mesa, use limite igual a 1. Ao comparar opções, explique que área ocupada e número de assentos são critérios diferentes.
+
+## Combinar duas peças
+
+Quando o projeto pedir mesa de jantar e aparador (jantar), mesa de centro e poltrona (estar) ou aparador e banco (hall), use compor_ambiente se a conexão estiver autorizada. Pergunte largura e profundidade livres, folga mínima em cm, teto conjunto em reais e, para jantar, reserva extra por lado para as cadeiras. Não invente esses valores. Informe a preferência de estilo se houver. Use combinado para espécie e acabamento, organico para contorno orgânico, retas para bordas retas ou economia para menor subtotal. A preferência altera a ordem e pode não ser atendida. Confira as duas fichas.
+
+Mostre os dois códigos, as medidas da peça e da referência, o subtotal Pix sem frete e o link previa inteiro, com o trecho #v1=. Avise que o link inclui medidas do ambiente e códigos dos produtos. A folga entre as peças é compartilhada. O teste retangular não garante circulação e o estudo não inclui cadeiras. Se não houver opções, explique a restrição e peça orientação antes de mudar o orçamento ou as medidas. Sem conexão, ofereça https://www.arboreal.com.br/modelos/composicao/ .
 
 ## Pedir cotação internacional
 

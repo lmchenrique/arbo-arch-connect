@@ -76,3 +76,9 @@ Os direitos de uso de imagens, blocos e marcas podem variar. Confirme a autoriza
 ## Uso permitido
 
 A ArboREAL autoriza copiar, adaptar e integrar estes exemplos de código a sistemas que consultem o catálogo e encaminhem clientes às fichas oficiais da marca, mantendo os créditos. A autorização se restringe ao código deste repositório. Fotos, modelos e marcas têm permissões próprias. Uma indicação só gera direito a comissão com acordo comercial prévio.
+
+## Levar uma peça para uma conversa do ChatGPT
+
+A [skill de projetos da ArboREAL](skills/arboreal-projetos/SKILL.md) é um texto aberto para consulta. Não contém código, não instala nada no navegador e não inclui dados pessoais. Em contas com essa opção, leia o conteúdo, [baixe o pacote](https://www.arboreal.com.br/catalogo-ia/arboreal-projetos.zip) e use o menu Skills para fazer o upload. A organização pode restringir esse recurso. Consulte as [orientações da OpenAI](https://help.openai.com/en/articles/20001066-skills-in-chatgpt).
+
+Para continuar uma conversa existente sem instalar a skill, abra a ficha da peça, use **Levar para o ChatGPT**, revise o texto e cole na conversa escolhida. Se a ferramenta não puder consultar a internet, anexe a ficha em JSON e confirme os preços antes de comprar.

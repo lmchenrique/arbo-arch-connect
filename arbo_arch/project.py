@@ -49,6 +49,8 @@ def brief(item):
         "espessura_cm",
         "espessura_referencia_cm",
         "unidades_arquivos",
+        "projecao_2d",
+        "revisao_dimensional",
         "inclui_base",
         "pendencia_altura",
         "imagem_representativa",

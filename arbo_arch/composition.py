@@ -34,7 +34,7 @@ def eligible(item, models):
     sku, code = item.get("sku"), item.get("modelo_id")
     if (item.get("disponibilidade") != "em_estoque" or not re.match(r"https://(?:img|www)\.arboreal\.com\.br/", item.get("foto_peca") or "")
             or item.get("inclui_base") is False or item.get("pendencia_medidas")
-            or item.get("pendencia_altura") or item.get("tipo_vinculo") != "referencia"
+            or item.get("revisao_dimensional") or item.get("pendencia_altura") or item.get("tipo_vinculo") != "referencia"
             or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", sku or "")
             or not re.fullmatch(r"[a-z0-9-]{1,80}", code or "")
             or item.get("url") != BASE + "/loja/" + sku):

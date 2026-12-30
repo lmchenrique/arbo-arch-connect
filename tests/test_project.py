@@ -7,6 +7,25 @@ from arbo_arch.project import select
 
 
 class Project(unittest.TestCase):
+    def test_item_footprint_is_not_a_model(self):
+        from arbo_arch import fit
+        from arbo_arch.composition import eligible
+        plane = {"dxf": "item.dxf", "unidade": "mm", "contorno_real": False}
+        piece = dict(ITEM, projecao_2d=plane, arquivos={"dxf": "model.dxf"})
+        catalog = Catalog(dict(FEED, itens=[piece]))
+        row = select(catalog, "DEMO1", 440, 300, 100, 1000)["itens"][0]
+        self.assertEqual(row["projecao_2d"], plane)
+        self.assertEqual(row["arquivos_referencia"]["dxf"], "model.dxf")
+        for k in ("revisao_dimensional", "pendencia_medidas"):
+            pending = dict(piece, **{k: "check"})
+            c = Catalog(dict(FEED, itens=[pending]))
+            self.assertIsNone(fit(pending, 500, 500, 50)["cabe"])
+            self.assertEqual(c.search(stock_only=True)["total"], 1)
+            self.assertEqual(c.search(max_length_cm=500)["total"], 0)
+            self.assertEqual(c.search(max_width_cm=500)["total"], 0)
+            self.assertIsNone(eligible(pending, {}))
+            self.assertFalse(select(c, "DEMO1", 440, 300, 100, 1000)["itens"])
+
     def test_cad_units_and_different_thickness(self):
         units = {"dwg": "mm", "dwg_3d": "mm", "glb": "m"}
         piece = dict(ITEM, espessura_cm=6, espessura_referencia_cm=8, unidades_arquivos=units)

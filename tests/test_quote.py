@@ -59,6 +59,21 @@ class Quote(unittest.TestCase):
                 self.assertIn("medidas_em_revisao", row["conferencias_logistica"])
                 self.assertNotIn("internal", str(row))
 
+    def test_delivery_film_is_independent_of_order(self):
+        for lang in LEX:
+            quote = preview(self.feed, ["DEMO1"], lang, mcp=True)
+            route = "/internacional/" + ("entrega/" if lang == "pt-BR" else lang.lower() + "/delivery/")
+            shipping = quote["exportacao"]
+            demo = shipping["demonstracao"]
+            self.assertEqual(demo["url"], BASE+route)
+            self.assertEqual(demo["recebimento"], BASE+route+"#cena-6")
+            self.assertEqual(demo["embalagem"], BASE+route+"#cena-2")
+            self.assertEqual(demo["montagem"], BASE+route+"#cena-7")
+            self.assertFalse(demo["aplicavel_como_especificacao_do_sku"])
+            self.assertNotIn("DEMO1", str(demo))
+            self.assertIn("montagem", shipping["conferir_acesso"])
+            self.assertFalse(shipping["prazo_confirmado"])
+
     def test_limits(self):
         for bad in ([],["DEMO1","demo1"],["A","B"],[1],["a?b"],["../DEMO1"],["x"]*11):
             self.assertRaises(ValueError, preview,self.feed,bad,"pt")

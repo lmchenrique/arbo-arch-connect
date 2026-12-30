@@ -94,3 +94,9 @@ Em `preparar_cotacao`, use `url_previa` para o comprador abrir a prévia da sele
 A prévia é separada da lista da aba. A pessoa escolhe se quer juntar as duas e pode retirar itens antes disso. A lista comporta até dez códigos distintos. Uma lista incorporada passa a ser uma seleção manual. O preço e a disponibilidade são conferidos de novo quando o visitante revisa, baixa ou abre o resumo no WhatsApp.
 
 A versão 0.5.5 indica quais peças têm medidas incompletas ou em revisão no campo `exportacao.conferir_medidas`. Para `medidas_em_revisao`, a cotação omite as medidas em conflito. Peça a conferência à fábrica. O peso se refere ao móvel. Antes de cotar o transporte são necessários o peso bruto e as dimensões externas de cada volume.
+
+### Como mostrar a entrega de um móvel
+
+A partir de 0.5.6, em `preparar_cotacao`, o campo `exportacao.demonstracao.url` leva ao filme no idioma escolhido. Para perguntas sobre a entrada no imóvel, use `recebimento` e peça as medidas de acesso em `exportacao.conferir_acesso`. Os links `embalagem` e `montagem` abrem as outras cenas. [Exemplo em português](https://www.arboreal.com.br/internacional/entrega/#cena-6).
+
+A mesa MJ-240 ilustra o trajeto. O número de caixas, o prazo, a entrega dentro do imóvel e a montagem exigem confirmação para o pedido. Verifique cada volume embalado, inclusive o peso bruto, antes de comparar com elevadores ou estimar o frete.

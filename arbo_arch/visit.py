@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from .catalog import BASE, FEEDS
+from .languages import locale
 
 Destination = Literal["loja", "fabrica"]
 PAGE = BASE + "/loja-conceito"
@@ -15,7 +16,7 @@ LOCATIONS = {
 }
 
 
-def visit(load, destino, skus=None):
+def visit(load, destino, skus=None, idioma=None):
     if destino not in LOCATIONS:
         raise ValueError("Escolha loja ou fabrica.")
     if skus is None:
@@ -25,9 +26,12 @@ def visit(load, destino, skus=None):
     ) or len({k.casefold() for k in skus}) != len(skus):
         raise ValueError("Use até dez códigos públicos distintos, sem informações pessoais.")
     title, place, note = LOCATIONS[destino]
-    url = PAGE + "#" + destino
+    lang = locale(idioma) or "pt-BR"
+    section = BASE + "/internacional/" + lang.lower() + "/"
+    page = PAGE if lang == "pt-BR" else section + "visit/"
+    url = page + "#" + destino
     data = {"local": title, "localizacao": place, "orientacao": note,
-            "url_visita": url, "fonte": PAGE, "itens": [], "agendada": False,
+            "url_visita": url, "fonte": page, "idioma": lang, "itens": [], "agendada": False,
             "condicao": "A disponibilidade no catálogo não confirma exposição no local. "
                         "O visitante decide se envia a mensagem. Nenhuma reserva ou envio foi feito."}
     if not skus:
@@ -42,7 +46,13 @@ def visit(load, destino, skus=None):
         if (not item or item["sku"] != k or item.get("disponibilidade") != "em_estoque"
                 or item.get("url") != BASE + "/loja/" + k):
             raise ValueError("Confira os códigos e o estoque. Para uma visita geral, omita a lista de peças.")
-        data["itens"].append({"sku": k, "url": item["url"]})
+        local = item["url"]
+        if lang != "pt-BR":
+            local = section + "p/" + k + "/"
+            links = item.get("fichas_por_idioma")
+            if not isinstance(links, dict) or links.get(lang) != local:
+                raise ValueError("Não foi possível confirmar a ficha neste idioma.")
+        data["itens"].append({"sku": k, "url": item["url"], "url_localizada": local})
     data.update(url_visita=url + "?pecas=" + ",".join(skus),
                 gerado_em=catalog.timestamp, catalogo=BASE + FEEDS["products"])
     return data

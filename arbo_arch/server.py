@@ -41,12 +41,14 @@ register(server, READ, Catalog.load)
 def preparar_visita(
     destino: Destination,
     skus: Annotated[list[str], Field(max_length=10)] | None = None,
+    idioma: str | None = None,
 ) -> dict[str, object]:
     """Plan an in-person visit. loja = Vila Leopoldina showroom in São Paulo, fabrica = Indaiatuba factory by appointment only.
     Use up to ten distinct public stock SKUs chosen by the visitor, or omit skus for directions.
+    Set idioma to pt-BR (default), en, es, de, de-AT, de-CH, fr, ru, nl, da or ja. Both sites are in Brazil.
     Share url_visita including the entire fragment. A listing does not guarantee the piece is on display.
     Never request contact data, book a visit, promise opening hours or send a message."""
-    return visit(Catalog.load, destino, skus)
+    return visit(Catalog.load, destino, skus, idioma)
 
 
 @server.tool(annotations=READ)

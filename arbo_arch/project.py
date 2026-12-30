@@ -5,6 +5,7 @@ from typing import Annotated
 
 from .catalog import BASE, FEEDS, Catalog, _positive, fit, max_width, scene_link
 from .languages import localize, parse
+from .redondas import ONLY_CONFIRMED, publish
 
 
 # The base SDK also runs without the MCP extra or its dependencies.
@@ -38,6 +39,7 @@ def presentation(item):
 
 
 def brief(item):
+    item = publish(item)
     fields = (
         "sku",
         "nome",
@@ -69,6 +71,7 @@ def brief(item):
         "pendencia_medidas",
         "perfil_largura_cm",
         "lugares_estimados",
+        "mesa_redonda",
         "espessura_cm",
         "espessura_referencia_cm",
         "unidades_arquivos",
@@ -135,6 +138,7 @@ def select(products, text, length, width, gap, budget, limit=3, idioma=None):
         ),
         "total": len(choices),
         "itens": [x[3] for x in choices[:limit]],
+        **({"aviso_redondas": ONLY_CONFIRMED} if query.redonda else {}),
     }
 
 

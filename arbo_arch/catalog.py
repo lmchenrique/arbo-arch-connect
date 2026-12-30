@@ -3,6 +3,7 @@ import json
 import math
 import re
 from .languages import localize, parse
+from .redondas import ONLY_CONFIRMED, publish, round_table, theoretical_diameter
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import URLError
@@ -112,12 +113,21 @@ class Catalog:
             raise ValueError("Limites de preço e dimensões devem ser positivos.")
         if self.feed == "models" and (max_brl is not None or stock_only):
             raise ValueError("Modelos não representam ofertas de estoque.")
+        query = parse(text, idioma)
+        if query.lugares is not None and self.feed == 'products':
+            if lugares_min is None:
+                lugares_min = query.lugares
+            elif lugares_min != query.lugares:
+                raise ValueError("Confira o número de lugares no texto e no filtro.")
+            if com_bracos is True and query.bracos is False:
+                raise ValueError("Confira o tipo de cadeira no texto e no filtro.")
+            if query.bracos is True and com_bracos is False:
+                com_bracos = True
         if type(com_bracos) is not bool or (com_bracos and lugares_min is None):
             raise ValueError("Informe lugares_min para filtrar por poltronas de jantar.")
         if lugares_min is not None and (self.feed != 'products' or type(lugares_min) is not int
                                         or not 1 <= lugares_min <= 100):
             raise ValueError("lugares_min requer catálogo de peças e um inteiro entre 1 e 100.")
-        query = parse(text, idioma)
         found = []
         for item in self.items.values():
             if self.feed == "products":
@@ -125,7 +135,7 @@ class Catalog:
                 if state not in ("em_estoque", "sob_consulta") or (stock_only and state != "em_estoque"):
                     continue
             if lugares_min is not None:
-                estimates = item.get('lugares_estimados')
+                estimates = round_table(item) if 'mesa_redonda' in item else item.get('lugares_estimados')
                 if (item.get('categoria') != 'Mesa de Jantar' or item.get('disponibilidade') != 'em_estoque'
                         or item.get('inclui_base') is False or item.get('revisao_dimensional')
                         or item.get('pendencia_medidas') or not isinstance(estimates, dict)
@@ -144,5 +154,15 @@ class Catalog:
                 continue
             if query.matches(item):
                 found.append(item)
-        return {"fonte": BASE + FEEDS[self.feed], "gerado_em": self.timestamp,
-                "total": len(found), "itens": [localize(item, query.lang) for item in found[offset:offset + limit]]}
+        result = {"fonte": BASE + FEEDS[self.feed], "gerado_em": self.timestamp,
+                  "total": len(found),
+                  "itens": [localize(publish(item), query.lang) for item in found[offset:offset + limit]]}
+        if query.redonda and self.feed == "products":
+            result["aviso_redondas"] = ONLY_CONFIRMED
+            # Based on the total, not on an empty page. Seats are only estimated for dining tables.
+            if not found and lugares_min is not None and (
+                    query.categories == {"MJ"} or (not query.categories and
+                    (not query.terms or "mesa" in query.terms))):
+                result["diametro_teorico"] = theoretical_diameter(
+                    lugares_min, com_bracos, max_length_cm, max_width_cm)
+        return result

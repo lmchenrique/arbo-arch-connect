@@ -7,6 +7,7 @@ from .export_prices import INVALID, TERMS, ExportPrices
 from .languages import locale
 from .purchase import domestic
 from .quote import preview
+from .redondas import round_table
 
 COMPARE = BASE + "/catalogo-ia/orcamento/#comparar="
 MAX_CM = 100_000
@@ -81,6 +82,14 @@ def _offer(products, sku, mercado, prices, lang):
 def _seats(item, disputed, length, wanted, armrests):
     """Return the published estimate and its warnings. This is not a layout check."""
     key = "com_bracos" if armrests else "sem_bracos"
+    disc = round_table(item)
+    if disc:
+        # Chairs follow the circumference, so there is no side to measure.
+        seats = disc[key]
+        notes = ["Lugares em mesa redonda são uma estimativa. Confirme: " + ", ".join(disc["confirmar"]) + "."]
+        if seats < wanted:
+            notes.append(f"Estimativa de {seats} lugares, abaixo dos {wanted} pedidos.")
+        return seats, notes
     data = item.get("lugares_estimados")
     seats = data.get(key) if isinstance(data, dict) and data.get("estimativa") is True else None
     if (disputed or item.get("categoria") != "Mesa de Jantar" or item.get("inclui_base") is False
@@ -146,6 +155,9 @@ def compare(products, skus, mercado, *, prices=None, idioma="pt-BR", espaco=None
         for field in ("inclui_base", "espessura_cm", "peso_peca_kg", "origem_peso"):
             if field in offer:
                 row[field] = offer[field]
+        disc = round_table(item)
+        if disc:
+            row["mesa_redonda"] = disc
         if domestic_market:
             row["compra_online"] = offer["compra_online"]
         else:

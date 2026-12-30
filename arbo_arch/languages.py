@@ -6,6 +6,8 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import redondas
+
 LEX = json.loads(Path(__file__).with_name("busca.json").read_text(encoding="utf-8"))
 TYPES = {
     lang: {v: k for k, v in reversed(tuple(info["tipo"].items()))}
@@ -99,6 +101,15 @@ def category(item):
     return item.get("tipo") or CODES.get(normal(item.get("categoria")))
 
 
+def is_round(item):
+    """Stock needs a confirmed outline. A 3D model needs a disc ID or an explicitly round name."""
+    if item.get("sku"):
+        return redondas.round_table(item) is not None
+    if re.fullmatch(r"disco-[0-9]{2,3}", str(item.get("id") or "").lower()):
+        return True
+    return any(redondas.take_round(normal(item.get(k)))[0] for k in ("nome", "nome_en"))
+
+
 @dataclass(frozen=True)
 class Query:
     lang: str | None
@@ -107,10 +118,13 @@ class Query:
     terms: tuple
     empty_input: bool
     model_code: str | None = None
+    redonda: bool = False
+    lugares: int | None = None
+    bracos: bool | None = None
 
     @property
     def usable(self):
-        return bool(self.terms or self.categories or self.finishes)
+        return bool(self.terms or self.categories or self.finishes or self.redonda)
 
     def matches(self, item):
         if self.model_code:
@@ -120,6 +134,12 @@ class Query:
             )
         if not self.usable:
             return self.empty_input
+        if self.redonda and not is_round(item):
+            return False
+        if self.lugares is not None:
+            disc = redondas.round_table(item)
+            if not disc or disc["com_bracos" if self.bracos else "sem_bracos"] < self.lugares:
+                return False
         if self.categories and self.categories != {category(item)}:
             return False
         if self.finishes and self.finishes != {
@@ -167,7 +187,11 @@ def parse(text, idioma=None):
         code = text.strip().lower()
         return Query(wanted, frozenset(), frozenset(), (code,), False, code)
     groups = {"tipo": set(), "acabamento": set()}
-    remaining = normal(text)
+    # The outline may split a category, as in "mesa redonda de comedor". Take it out first.
+    wants_round, remaining = redondas.take_round(normal(text))
+    seats = arms = None
+    if wants_round:
+        remaining, seats, arms = redondas.seating_request(remaining)
     # Prefer the requested territory for ambiguous labels. Once recognised, a
     # whole phrase is consumed before single words or filler phrases.
     languages = []
@@ -184,12 +208,20 @@ def parse(text, idioma=None):
             for ignored in IGNORE[lang]:
                 remaining = ignored.sub(" ", remaining)
     words = tuple(ALIASES.get(t, t) for t in remaining.split())
+    if wants_round:
+        words = tuple(redondas.ALIASES.get(t, t) for t in words if t not in redondas.NOISE)
+        if groups["tipo"] or "mesa" in words:
+            words = tuple(t for t in words if t not in redondas.TOPS)
+        if "jantar" in words and groups["tipo"] <= {"MJ"}:
+            groups["tipo"].add("MJ")
+            words = tuple(t for t in words if t not in ("mesa", "jantar"))
     return Query(
         wanted or (languages[0] if languages else None),
         frozenset(groups["tipo"]),
         frozenset(groups["acabamento"]),
         words,
         not text.strip(),
+        redonda=wants_round, lugares=seats, bracos=arms,
     )
 
 

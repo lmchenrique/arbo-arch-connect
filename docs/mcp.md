@@ -192,3 +192,17 @@ O primeiro bloco de conteúdo é texto JSON com código, vista, natureza, legend
 Use `buscar_pecas` para obter um SKU atual. Com a instalação MCP, execute `python examples/view.py --sku CODIGO --view ambiente` ou `python examples/view.py --model mj-200 --view estudio --lang en`. O segundo comando usa um modelo de referência. Acrescente `--save previa.jpg` para gravar a imagem em um arquivo novo. Consulte o preço separadamente por `preparar_orcamento` ou `preparar_cotacao`. Nenhuma consulta faz reserva, cobrança ou envio de mensagem.
 
 Na versão 0.9.0, o servidor remoto lê prévias locais. O cliente stdio acessa o catálogo público e o JPEG em img.arboreal.com.br, sem cookies ou endereço arbitrário. Se a prévia ainda estiver em sincronização, a resposta informa `imagem_anexada=false`. Não substitua a vista pedida por outra.
+
+### Mesas de jantar redondas
+
+Para procurar oito lugares com o teto de R$ 16 mil, envie a `buscar_pecas` o objeto abaixo.
+
+```json
+{"texto":"mesa de jantar redonda","lugares_min":8,"com_bracos":false,"preco_max_brl":16000,"idioma":"pt-BR"}
+```
+
+Os dados de `mesa_redonda` dependem da conferência do formato da peça e do diâmetro. Uma borda arredondada ou um vínculo a um disco 3D não comprova o contorno. O catálogo pode ter outras mesas ainda sem essa conferência. Para estimar o conforto, use a circunferência dividida por 70 cm sem braços ou 80 cm com braços e despreze a fração. Confirme braços, largura das cadeiras, posição dos pés, circulação, acesso e inclusão da base no preço.
+
+Sem resultado, `diametro_teorico` pode trazer a referência arredondada para cima em 5 cm. Com oito cadeiras com braços, o diâmetro de referência é 205 cm. Se `excede_limites` for verdadeiro, não sugira essa dimensão para o espaço. Peça uma cotação para verificar viabilidade, preço e entrega de uma encomenda. Não use o preço de outra peça para estimar a encomenda.
+
+O mesmo filtro funciona nas versões locais e no serviço público. Em inglês, use `round dining table` e `idioma: en`. Preços de busca são em reais, no Pix e sem frete. Use a cotação de exportação para o mercado do cliente.

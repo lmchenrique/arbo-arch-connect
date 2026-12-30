@@ -15,6 +15,7 @@ from .export_prices import ExportPrices, PATH
 from .catalog import _read
 from .purchase import domestic, custom
 from .composition import Room, Style, compose
+from .redondas import publish
 
 server = FastMCP("Arbo Arch", instructions=(
         "When choosing between pieces, use comparar_pecas. Do not quote alternatives together. "
@@ -58,7 +59,8 @@ def buscar_pecas(texto: str = "", preco_max_brl: float | None = None,
                  comprimento_max_cm: float | None = None, largura_max_cm: float | None = None,
                  somente_estoque: bool = False, limite: Annotated[int, Field(ge=1, le=40)] = 10, inicio: Annotated[int, Field(ge=0)] = 0, idioma: str | None = None,
                  lugares_min: Annotated[int, Field(ge=1, le=100, strict=True)] | None = None, com_bracos: bool = False) -> dict[str, object]:
-    """Find products. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja for local product links. BRL excludes any unquoted delivery costs. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation."""
+    """Find products. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja for local product links. BRL excludes any unquoted delivery costs. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation.
+    Round searches return only dining tables with a confirmed outline in mesa_redonda. diametro_teorico is a size reference, never an offer. If excede_limites is true, do not suggest it."""
     return Catalog.load().search(texto, preco_max_brl, comprimento_max_cm, largura_max_cm,
                                  somente_estoque, limite, inicio, idioma, lugares_min, com_bracos)
 
@@ -67,7 +69,7 @@ def buscar_pecas(texto: str = "", preco_max_brl: float | None = None,
 def consultar_peca(sku: str, idioma: str | None = None) -> dict[str, object]:
     """Look up a current SKU. Check disponibilidade. Missing prices require confirmation."""
     products = Catalog.load()
-    item = localize(products.get(sku), locale(idioma))
+    item = localize(publish(products.get(sku)), locale(idioma))
     return {"gerado_em": products.timestamp, "moeda": "BRL", "item": item,
             "arbo_arch": scene_link(item["sku"]) if item else None}
 

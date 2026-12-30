@@ -19,6 +19,26 @@ Para uma planta, use a camada PLANTA e o campo `arquivos.dwg`. Para o volume, us
 
 O OBJ usa materiais e texturas externos quando disponíveis. Guarde OBJ, MTL e imagem com os nomes originais na mesma pasta. O importador Ruby abaixo lê apenas a geometria. Antes de apresentar o render, confira o comprimento em X com o indicado no catálogo. Uma borda orgânica pode ter largura variável.
 
+## Do IFC ao orçamento
+
+[Pacote IFC4](https://img.arboreal.com.br/arbo-arch/bim-97-v1/arboreal-ifc4-97.zip) · [Índice BIM](https://img.arboreal.com.br/arbo-arch/bim-97-v1/catalogo-bim.json) · [Piloto pyRevit](https://github.com/lmchenrique/arbo-modelos-3d/tree/v1.8.0/revit)
+
+Guarde no projeto o código da referência em IFC. Para consultar o estoque brasileiro, rode o [exemplo em Python](../examples/bim.py) na raiz do repositório. Na primeira consulta, procure apenas peças vinculadas ao bloco.
+
+```sh
+python3 -m examples.bim MJ-240 --comprimento-cm 250 --largura-cm 115 --teto-brl 15000
+```
+
+Os limites em centímetros são da peça, com a circulação já descontada por quem fez o projeto. O valor máximo em reais vale por alternativa. O programa compara a maior largura informada, inclusive quando supera a nominal. As diferenças que aparecem no resultado estão em milímetros. Um número positivo indica que a peça é maior que o bloco naquele eixo.
+
+Se o cliente aceitar outra referência da fábrica com o mesmo padrão, acrescente `--mesmo-padrao`. Se aceitar outros modelos de mesa de jantar, use `--outras-mesas` no lugar dessa opção. Confira `outra_referencia`, `mesmo_padrao` e a ficha de cada opção. Quando a referência mudar, troque o bloco e refaça o estudo de circulação com as medidas da peça real.
+
+```sh
+python3 -m examples.bim MJ-240 --comprimento-cm 250 --largura-cm 115 --teto-brl 15000 --outras-mesas
+```
+
+São exibidas até três sugestões. Primeiro vêm as ligadas ao bloco, depois as do mesmo padrão. Dentro de cada grupo, pesam a proximidade das medidas e em seguida o preço. Use o link de comparação para o cliente escolher uma peça. Abra a prévia individual para conferir o preço Pix, sem frete ou montagem. Confirme altura, base, acesso e disponibilidade. A consulta exclui tampos identificados como avulsos e medidas em revisão. Se nenhuma peça atender, há um caminho para pedir sob medida sem atribuir o preço de outra peça à encomenda. A execução não envia pedidos nem reserva estoque.
+
 ## Blender
 
 Baixe o GLB. A partir da raiz do repositório, execute o comando com o nome do arquivo local e um destino novo.

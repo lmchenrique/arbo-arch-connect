@@ -133,3 +133,13 @@ A ferramenta `preparar_cotacao` aceita `moeda_exportacao` com o código de três
 Em `compor_ambiente`, informe `orcamento_exportacao` e `moeda_exportacao` para filtrar as combinações antes de ordenar. Para uma compra no Brasil use apenas `orcamento_brl`. Links de exportação carregam a moeda escolhida antes do fragmento. Sem uma moeda explícita, os valores Pix são somente referências nacionais.
 
 Se a tabela de exportação estiver vencida, se o SKU tiver mudado de preço ou se a versão não coincidir com a do estoque, o conector pede nova consulta. Ele não estima câmbio nem substitui uma moeda por outra.
+
+### Mesa de jantar por lugares
+
+Em `buscar_pecas`, combine o estoque com o número mínimo de lugares e as dimensões máximas do tampo. Para uma sala de 400 × 280 cm com margem de 90 cm nos quatro lados, o retângulo da mesa pode ter até 220 × 100 cm.
+
+```json
+{"lugares_min":6,"com_bracos":false,"comprimento_max_cm":220,"largura_max_cm":100,"idioma":"en"}
+```
+
+Confira a mesma seleção em [Dining tables](https://www.arboreal.com.br/internacional/en/dining-tables/). Leia `lugares_estimados` no [índice de jantar](https://www.arboreal.com.br/catalogo-ia/colecoes/dining-tables.json). São estimativas de uso, sujeitas ao desenho dos pés, às cadeiras e às passagens. Sem braços, consideram 60 cm por pessoa. Com braços, 70 cm. A maior largura define a ocupação. Uma cabeceira só entra na estimativa quando a menor largura conhecida chega a 85 cm. As mesas sem dados suficientes ficam fora deste filtro. Para o mercado externo, use `preparar_cotacao` com a moeda escolhida.

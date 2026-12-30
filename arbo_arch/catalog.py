@@ -95,19 +95,35 @@ class Catalog:
         return self.items.get(key.casefold())
 
     def search(self, text="", max_brl=None, max_length_cm=None, max_width_cm=None,
-               stock_only=False, limit=10, offset=0, idioma=None):
+               stock_only=False, limit=10, offset=0, idioma=None,
+               lugares_min=None, com_bracos=False):
         if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 40 or offset < 0:
             raise ValueError("Limite de 1 a 40. Deslocamento não negativo.")
         if any(x is not None and not _positive(x) for x in (max_brl, max_length_cm, max_width_cm)):
             raise ValueError("Limites de preço e dimensões devem ser positivos.")
         if self.feed == "models" and (max_brl is not None or stock_only):
             raise ValueError("Modelos não representam ofertas de estoque.")
+        if type(com_bracos) is not bool or (com_bracos and lugares_min is None):
+            raise ValueError("Informe lugares_min para filtrar por poltronas de jantar.")
+        if lugares_min is not None and (self.feed != 'products' or type(lugares_min) is not int
+                                        or not 1 <= lugares_min <= 100):
+            raise ValueError("lugares_min requer catálogo de peças e um inteiro entre 1 e 100.")
         query = parse(text, idioma)
         found = []
         for item in self.items.values():
             if self.feed == "products":
                 state = item.get("disponibilidade")
                 if state not in ("em_estoque", "sob_consulta") or (stock_only and state != "em_estoque"):
+                    continue
+            if lugares_min is not None:
+                estimates = item.get('lugares_estimados')
+                if (item.get('categoria') != 'Mesa de Jantar' or item.get('disponibilidade') != 'em_estoque'
+                        or item.get('inclui_base') is False or item.get('revisao_dimensional')
+                        or item.get('pendencia_medidas') or not isinstance(estimates, dict)
+                        or estimates.get('estimativa') is not True):
+                    continue
+                seats = estimates.get('com_bracos' if com_bracos else 'sem_bracos')
+                if type(seats) is not int or seats < lugares_min:
                     continue
             if (max_length_cm is not None or max_width_cm is not None) and (
                     item.get("revisao_dimensional") or item.get("pendencia_medidas")):

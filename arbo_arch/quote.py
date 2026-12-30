@@ -56,6 +56,7 @@ def preview(products, skus, idioma, *, mcp=False):
             len({s.lower() for s in skus}) != len(skus)):
         raise ValueError("Escolha de 1 a 10 códigos públicos diferentes.")
     base = BASE + "/internacional/" + ("" if lang == "pt-BR" else lang.lower() + "/")
+    delivery = base + ("entrega/" if lang == "pt-BR" else "delivery/")
     total = Decimal(0)
     rows = []
     for key in skus:
@@ -85,6 +86,19 @@ def preview(products, skus, idioma, *, mcp=False):
                 "situacao": "aguarda_cotacao",
                 "frete_incluido": False,
                 "prazo_confirmado": False,
+                "demonstracao": {
+                    "url": delivery,
+                    "embalagem": delivery + "#cena-2",
+                    "recebimento": delivery + "#cena-6",
+                    "montagem": delivery + "#cena-7",
+                    "modelo_ilustrativo": "mj-240",
+                    "aplicavel_como_especificacao_do_sku": False,
+                    "aviso": "A animação mostra um exemplo. Não derive volumes nem prazo para o pedido. "
+                             "Confirme transporte interno e montagem na proposta."
+                },
+                "conferir_acesso": ["ponto_de_entrega", "vao_livre_das_portas", "curvas_e_patamares",
+                                    "porta_cabine_e_capacidade_do_elevador", "horarios_do_edificio",
+                                    "transporte_ate_o_comodo", "montagem"],
                 "conferir_medidas": [r["sku"] for r in rows
                                       if "conferir_medidas_da_peca" in r["conferencias_logistica"]],
                 "verificar_carga_especial": [r["sku"] for r in rows if any(

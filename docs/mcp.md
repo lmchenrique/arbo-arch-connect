@@ -72,3 +72,9 @@ O cálculo usa o maior contorno retangular da peça e da referência em cada eix
 O critério `combinado` pontua espécie e acabamento coincidentes. `organico` e `retas` usam indicações do catálogo. São preferências. Em caso de empate, vale a maior área em planta da primeira peça e depois o menor subtotal. Para ordenar só por preço, use `economia`.
 
 Preserve o link inteiro de `previa`. O fragmento inclui dimensões, folgas, ambiente, estilo e códigos das peças e modelos. Quem recebe o link pode ver essas informações. O teto não é compartilhado. O idioma vale para as fichas, a planta interativa e a cotação aberta pelo visitante. Por exemplo, use `idioma="ja"` para receber a [prévia em japonês](https://www.arboreal.com.br/modelos/composicao/ja/). Sem uma combinação viável, `planejador` é a página local para ajustar o projeto. A abertura de uma prévia reconfere o par e o preço atual. O resultado não implica reserva de estoque.
+
+### Referência da cotação
+
+Na versão 0.5.2, os servidores MCP passam o link completo com o fragmento `#quote=DEMO1,DEMO2&via=mcp`. Preserve a URL, inclusive o final. O fragmento fica no navegador e não entra na requisição HTTP. A prévia antiga sem o sufixo continua funcionando.
+
+A última linha do resumo mostra uma referência de canal antes de a pessoa decidir se envia a mensagem. É uma combinação de códigos fixos para o tipo de link, o sinal de entrada desta página e o idioma. Não inclui identificador do visitante, domínio livre nem texto de campanha. O link pode ter sido encaminhado e o texto pode ser editado. MCP não informa qual modelo sugeriu o móvel. O envio continua manual.

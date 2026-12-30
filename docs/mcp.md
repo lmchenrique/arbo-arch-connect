@@ -117,3 +117,11 @@ python examples/buyer.py --pecas E3557
 ```
 
 Não envie dados pessoais. Um resultado sem referência pede revisão da equipe. Se o estoque mudar, confirme a nova escolha com o comprador.
+
+## Imagens do projeto
+
+Em `buscar_pecas`, `testar_espaco`, `montar_projeto` e `compor_ambiente`, a chave opcional `apresentacao` traz o ambiente e o estúdio ilustrativos da mesma peça. A foto real continua em `foto_peca`. Para conferir as demais fotos e a classificação delas, use `consultar_peca` com o SKU exato. Não reutilize a imagem de um produto semelhante se faltar uma vista.
+
+Exemplo de pedido ao assistente
+
+> Para minha sala de 5 por 4 metros, compare duas mesas de jantar de até R$ 13 mil. Reserve 90 cm de cada lado. Mostre cada mesa no ambiente e isolada, com a foto da peça real, as medidas, o preço e o link para comprar. Avise se a base for apenas ilustrativa.

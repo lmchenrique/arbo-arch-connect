@@ -17,17 +17,23 @@ else:
 
 
 def presentation(item):
-    """Only the paired views of an available SKU. Preserve the documentary photo separately."""
+    """Keep an explicitly withheld studio view separate from the documentary photo."""
     views = item.get("apresentacao")
     if item.get("disponibilidade") != "em_estoque" or not isinstance(views, dict):
         return {}
     pair = {k: views.get(k) for k in ("ambiente", "estudio")}
+    review = views.get("estudio_em_revisao") is True
+    if review:
+        pair.pop("estudio")
     for url in pair.values():
         if (not isinstance(url, str) or ".." in url or
                 not re.fullmatch(r"https://(?:www|img)\.arboreal\.com\.br/[A-Za-z0-9_./%:+-]+", url)):
             return {}
-    if pair["ambiente"] == pair["estudio"] or item.get("foto_peca") in pair.values():
+    if pair["ambiente"] == pair.get("estudio") or item.get("foto_peca") in pair.values():
         return {}
+    if review:
+        return {"apresentacao": {**pair, "estudio_em_revisao": True,
+                                  "uso": "Estúdio em revisão. Ambiente ilustrativo. Confira a foto da peça."}}
     return {"apresentacao": {**pair, "uso": "Vistas ilustrativas. Confirme a peça e o acabamento em foto_peca."}}
 
 

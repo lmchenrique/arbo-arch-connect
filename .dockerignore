@@ -4,3 +4,4 @@
 !pyproject.toml
 !README.md
 arbo_arch/__pycache__
+!arbo_arch/busca.json

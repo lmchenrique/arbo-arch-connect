@@ -20,7 +20,7 @@ arbo-arch get SKU --room 440 330 95
 python examples/room.py
 ```
 
-Replace `SKU` with a returned code. Try Portuguese search terms such as `mesa` (table) or `banco` (bench). The sample room has 440 × 330 cm of unobstructed space. The designer picked a 95 cm gap on each side for this example. A centred 240 × 100 cm table leaves 100 and 115 cm on opposite pairs of sides. Check chair movement, doors, walkways and the delivery route separately.
+Replace `SKU` with a returned code. Try `arbo-arch search 'solid wood dining table' --idioma en` or `arbo-arch models 'Esstisch' --idioma de-CH`. Pass the visitor’s locale when possible. Check `idioma_ficha` before sharing `url_localizada`. Prices in BRL for Pix in Brazil are not export quotes. The sample room has 440 × 330 cm of unobstructed space. The designer picked a 95 cm gap on each side for this example. A centred 240 × 100 cm table leaves 100 and 115 cm on opposite pairs of sides. Check chair movement, doors, walkways and the delivery route separately.
 
 ```python
 from arbo_arch import Catalog, fit, scene_link
@@ -32,7 +32,7 @@ for item in snapshot.search("mesa", max_brl=14000, stock_only=True)["itens"]:
 
 ## Data contract
 
-Read [products](https://www.arboreal.com.br/catalogo-ia/catalogo.json) and [models](https://www.arboreal.com.br/modelos/catalogo.json) with GET. Both return JSON with `versao: 1` and `itens`. Query the snapshots locally. Search matches all words, ignores accents and accepts `limit` from 1 to 40 and a zero-based `offset`. The result includes `total`, `fonte` (source), `gerado_em` (generation time, when available) and `itens`. Prices and stock filters only apply to products.
+Read [products](https://www.arboreal.com.br/catalogo-ia/catalogo.json) and [models](https://www.arboreal.com.br/modelos/catalogo.json) with GET. Both return JSON with `versao: 1` and `itens`. Query the snapshots locally. Search combines recognized category, finish and remaining keywords, ignores Latin accents and accepts `limit` from 1 to 40 and a zero-based `offset`. The result includes `total`, `fonte` (source), `gerado_em` (generation time, when available) and `itens`. Prices and stock filters only apply to products.
 
 * `medidas_cm` contains `comprimento` (length), `largura` (width) and `altura` (height). `peso_kg` is in kg. `preco_brl` is the item price in Brazilian reais. Delivery, installation and any import costs require separate confirmation. Null means unknown.
 * Check `disponibilidade`. `em_estoque` means available at collection time, `sob_consulta` needs confirmation and `indisponivel` is excluded from search. Refresh before quoting. Never present a cached price as live if fetching fails.

@@ -2,7 +2,7 @@
 import json
 import math
 import re
-import unicodedata
+from .languages import localize, parse
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import URLError
@@ -19,7 +19,7 @@ class FeedError(ValueError):
 def _read(feed):
     req = Request(BASE + FEEDS[feed], headers={
         "Accept": "application/json",
-        "User-Agent": "ArboArchConnect/0.1 (+https://github.com/lmchenrique/arbo-arch-connect)"
+        "User-Agent": "ArboArchConnect/0.3 (+https://github.com/lmchenrique/arbo-arch-connect)"
     })
     try:
         with urlopen(req, timeout=12) as response:
@@ -31,11 +31,6 @@ def _read(feed):
             return json.loads(raw)
     except (URLError, OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise FeedError("Catálogo indisponível. Consulte a ficha antes de cotar.") from exc
-
-
-def _norm(value):
-    return "".join(c for c in unicodedata.normalize("NFD", str(value or "").casefold())
-                   if not unicodedata.combining(c))
 
 
 def _positive(n):
@@ -97,14 +92,14 @@ class Catalog:
         return self.items.get(key.casefold())
 
     def search(self, text="", max_brl=None, max_length_cm=None, max_width_cm=None,
-               stock_only=False, limit=10, offset=0):
+               stock_only=False, limit=10, offset=0, idioma=None):
         if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 40 or offset < 0:
             raise ValueError("Limite de 1 a 40. Deslocamento não negativo.")
         if any(x is not None and not _positive(x) for x in (max_brl, max_length_cm, max_width_cm)):
             raise ValueError("Limites de preço e dimensões devem ser positivos.")
         if self.feed == "models" and (max_brl is not None or stock_only):
             raise ValueError("Modelos não representam ofertas de estoque.")
-        terms = _norm(text).split()
+        query = parse(text, idioma)
         found = []
         for item in self.items.values():
             if self.feed == "products":
@@ -116,9 +111,7 @@ class Catalog:
                         (max_width_cm, measured.get("largura")))
             if any(cap is not None and (not _positive(n) or n > cap) for cap, n in criteria):
                 continue
-            words = " ".join(_norm(item.get(k)) for k in (
-                "sku", "nome", "categoria", "especie", "acabamento", "id", "modelo_id"))
-            if all(term in words for term in terms):
+            if query.matches(item):
                 found.append(item)
         return {"fonte": BASE + FEEDS[self.feed], "gerado_em": self.timestamp,
-                "total": len(found), "itens": found[offset:offset + limit]}
+                "total": len(found), "itens": [localize(item, query.lang) for item in found[offset:offset + limit]]}

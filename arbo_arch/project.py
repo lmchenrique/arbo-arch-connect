@@ -1,50 +1,7 @@
 """Select ready-to-ship furniture with room for a user-specified clearance."""
 
-import re
-
-from .catalog import BASE, FEEDS, Catalog, _norm, _positive, fit, scene_link
-
-ALIASES = {
-    "table": "mesa",
-    "tables": "mesa",
-    "dining": "jantar",
-    "coffee": "centro",
-    "bench": "banco",
-    "benches": "banco",
-    "sideboard": "aparador",
-    "console": "aparador",
-    "mesas": "mesa",
-    "bancos": "banco",
-    "aparadores": "aparador",
-    "laterais": "lateral",
-    "rustica": "rustic",
-    "rustico": "rustic",
-    "organica": "organic",
-    "organico": "organic",
-}
-IGNORE = {
-    "de",
-    "da",
-    "do",
-    "em",
-    "arboreal",
-    "madeira",
-    "macica",
-    "solid",
-    "wood",
-    "wooden",
-    "a",
-    "the",
-}
-
-
-def keywords(text):
-    if not isinstance(text, str) or len(text) > 150:
-        raise ValueError(
-            "Use até 150 caracteres de categoria, material, acabamento ou código."
-        )
-    words = re.findall(r"[a-z0-9_-]+", _norm(text))
-    return " ".join(ALIASES.get(w, w) for w in words if w not in IGNORE)
+from .catalog import BASE, FEEDS, Catalog, _positive, fit, scene_link
+from .languages import localize, parse
 
 
 def brief(item):
@@ -67,18 +24,34 @@ def brief(item):
         "modelo_url",
         "medidas_referencia_cm",
     )
-    return {k: item.get(k) for k in fields}
+    extra = (
+        "url_localizada",
+        "idioma_consulta",
+        "idioma_ficha",
+        "tipo_localizado",
+        "acabamento_localizado",
+        "condicao_localizada",
+        "pendencia_medidas",
+        "perfil_largura_cm",
+        "pendencia_altura",
+        "imagem_representativa",
+        "colecao_modelo",
+    )
+    return {
+        **{k: item.get(k) for k in fields},
+        **{k: item[k] for k in extra if k in item},
+    }
 
 
-def select(products, text, length, width, gap, budget, limit=3):
+def select(products, text, length, width, gap, budget, limit=3, idioma=None):
     if not all(_positive(v) for v in (length, width, gap, budget)):
         raise ValueError(
             "Confirme as duas medidas, o orçamento e a folga positiva em cm."
         )
     if type(limit) is not int or not 1 <= limit <= 5:
         raise ValueError("Selecione de uma a cinco peças.")
-    terms = keywords(text).split()
-    if not terms:
+    query = parse(text, idioma)
+    if not query.usable:
         raise ValueError("Informe o tipo de móvel ou código.")
     choices = []
     for item in products.items.values():
@@ -87,18 +60,14 @@ def select(products, text, length, width, gap, budget, limit=3):
         price = item.get("preco_brl")
         if not _positive(price) or price > budget:
             continue
-        match = " ".join(
-            _norm(item.get(k))
-            for k in ("nome", "categoria", "especie", "acabamento", "sku", "modelo_id")
-        )
-        if not all(t in match for t in terms):
+        if not query.matches(item):
             continue
         placement = fit(item, length, width, gap)
         if placement["cabe"] is not True:
             continue
         size = item["medidas_cm"]
         row = {
-            **brief(item),
+            **brief(localize(item, query.lang)),
             "arbo_arch": scene_link(item["sku"]),
             "encaixe": placement,
             "arquivos_referencia": item.get("arquivos", {})
@@ -127,8 +96,9 @@ def montar_projeto(
     folga_por_lado_cm: float,
     orcamento_brl: float,
     limite: int = 3,
+    idioma: str | None = None,
 ) -> dict[str, object]:
-    """Suggest in-stock furniture, prices and 3D references. Use e.g. 'mesa de jantar' or 'dining table'.
+    """Suggest in-stock furniture, prices and 3D references. Use idioma for pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja.
     Ask for free rectangle, desired clearance on EACH side in cm and BRL excluding shipping. Try both orientations."""
     return select(
         Catalog.load(),
@@ -138,4 +108,5 @@ def montar_projeto(
         folga_por_lado_cm,
         orcamento_brl,
         limite,
+        idioma,
     )

@@ -16,6 +16,7 @@ from .catalog import BASE, FEEDS, MAX_BYTES, Catalog, FeedError, fit
 from .project import ProjectLimit, brief, select
 from .languages import locale, localize
 from .quote import preview
+from .composition import Room, Style, compose
 
 ROOT = Path("/catalogue")
 HOST = "www.arboreal.com.br"
@@ -112,6 +113,26 @@ def consultar_peca(sku: str, idioma: str | None = None) -> dict[str, object]:
         "moeda": "BRL",
         "item": localize(c.get(code(sku)), locale(idioma)),
     }
+
+
+@server.tool(annotations=READ)
+def compor_ambiente(
+    ambiente: Room, largura_cm: Annotated[int, Field(ge=100, le=3000)],
+    profundidade_cm: Annotated[int, Field(ge=100, le=3000)],
+    folga_cm: Annotated[int, Field(ge=1, le=500)],
+    orcamento_brl: Annotated[float, Field(ge=1, le=10_000_000)],
+    reserva_cadeiras_cm: Annotated[int, Field(ge=0, le=150)] = 0,
+    estilo: Style = "combinado", idioma: str = "pt-BR",
+    limite: Annotated[int, Field(ge=1, le=5)] = 3,
+) -> dict[str, object]:
+    """Choose two in-stock pieces for one room, within one budget. Return the full previa link including #v1=.
+    jantar = dining table and console, estar = coffee table and armchair, hall = console and bench.
+    Ask for clear width, depth, minimum gap in cm, extra chair allowance around a dining table and total BRL.
+    Uses the larger of stock and block in each axis. One shared aisle. No obstacles or door simulation.
+    combinado prefers matching wood and finish, organico organic features, retas straight edges, economia lower total.
+    Language applies to item links. The interactive 3D preview is in Portuguese. Do not send personal information."""
+    return compose(snapshot(), snapshot("models"), ambiente, largura_cm, profundidade_cm,
+                   folga_cm, orcamento_brl, reserva_cadeiras_cm, estilo, idioma, limite)
 
 
 @server.tool(annotations=READ)

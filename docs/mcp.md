@@ -49,3 +49,26 @@ Use `url_localizada` quando preenchida e confira `idioma_ficha`. A ficha pode es
 Com os códigos públicos escolhidos pela pessoa, chame `preparar_cotacao` com `{"skus":["DEMO1","DEMO2"],"idioma":"en"}`. Os códigos aqui são fictícios. Mantenha o fragmento `#quote=` ao apresentar o link. Alternativas ainda em comparação ficam de fora. A prévia abre separada da lista da aba e só aceita peças disponíveis com ficha publicada. Se a seleção falhar, consulte as fichas e peça uma nova escolha.
 
 A ferramenta não recebe o destino. O visitante indica o destino no site. O subtotal é referência à vista no Pix no Brasil. Embalagem, frete, impostos, acesso e prazo dependem da proposta. Não há reserva, pedido ou envio automático.
+
+## Compor com duas peças
+
+Exemplo para uma área livre de 5,20 × 4,60 m. Os 30 cm ao redor da mesa são uma reserva adicional escolhida para este exemplo. As cadeiras ficam fora do preço. Valide no local quanto precisam para sair da mesa e como a passagem será usada.
+
+```python
+result = await session.call_tool("compor_ambiente", {
+    "ambiente": "jantar", "largura_cm": 520, "profundidade_cm": 460,
+    "folga_cm": 80, "reserva_cadeiras_cm": 30, "orcamento_brl": 18000,
+    "estilo": "combinado", "limite": 3, "idioma": "pt-BR"
+})
+if not result.isError:
+    for par in result.structuredContent["opcoes"]:
+        print(par["subtotal_brl"], par["previa"])
+```
+
+Use `jantar` para mesa e aparador, `estar` para mesa de centro e poltrona ou `hall` para aparador e banco. A reserva de cadeiras se aplica só ao jantar. Envie medidas inteiras em cm e teto em BRL com até duas casas decimais. As opções usam preços Pix, sem frete e serviços. Se `total` for zero, consulte `pares_com_espaco` para distinguir falta de espaço ou de pares elegíveis de um limite de orçamento.
+
+O cálculo usa o maior contorno retangular da peça e da referência em cada eixo. Na planta, a origem fica no canto superior esquerdo, o primeiro eixo cresce para a direita e o segundo para baixo. A rotação é horária. A segunda peça fica a uma folga da parede. A primeira fica no centro da faixa restante, com um intervalo compartilhado entre os dois contornos. Testamos também a composição girada em 90°. Portas, obstáculos, geometria irregular, circulação, iluminação e entrega exigem conferência.
+
+O critério `combinado` pontua espécie e acabamento coincidentes. `organico` e `retas` usam indicações do catálogo. São preferências. Em caso de empate, vale a maior área em planta da primeira peça e depois o menor subtotal. Para ordenar só por preço, use `economia`.
+
+Preserve o link inteiro de `previa`. O fragmento inclui dimensões, folgas, ambiente, estilo e códigos das peças e modelos. Quem recebe o link pode ver essas informações. O teto não é compartilhado. A prévia em português reconfere o par e o preço atual. O idioma solicitado se aplica às fichas. O resultado não implica reserva de estoque.

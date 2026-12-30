@@ -49,6 +49,7 @@ def brief(item):
         "pendencia_altura",
         "imagem_representativa",
         "colecao_modelo",
+        "observacao_modelo",
     )
     return {
         **{k: item.get(k) for k in fields},

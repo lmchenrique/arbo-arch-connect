@@ -30,3 +30,15 @@ Veja as duas plantas no [estudo de retrofit do apartamento](https://www.arboreal
 O serviço não precisa de login. A interface remota responde por POST com o [protocolo MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Não oferece eventos contínuos por GET. A comunicação é sem estado. O catálogo não recebe carrinho, pedido, reserva ou crédito. Em caso de indisponibilidade do arquivo, dados de estoque com mais de uma hora ou erro de leitura, a consulta falha. Não reapresente um valor guardado como preço atual. Limite de 16 KiB por pedido. Se o serviço responder 429, espaçar as consultas e tentar novamente.
 
 The endpoint accepts read-only MCP requests from compatible clients. Use short keywords, public product codes and room dimensions in centimetres. Prices are in BRL and exclude shipping. Confirm the actual slab, stock and delivery conditions on the product page. A 3D reference is not a production drawing.
+
+## Fichas por idioma
+
+Em `buscar_pecas`, `buscar_modelos` e `montar_projeto`, use palavras curtas de categoria, espécie e acabamento. O parâmetro opcional `idioma` também funciona em `consultar_peca`. Informe a região quando souber. Por exemplo, `Bank` identifica banco em alemão e sofá em holandês. A identificação automática por palavras pode errar. A lista disponível é `pt-BR`, `en`, `es`, `de`, `de-CH`, `de-AT`, `fr`, `ru`, `nl`, `da` e `ja`.
+
+Exemplo de argumentos para `montar_projeto` com uma busca em francês.
+
+```json
+{"tipo":"table à manger en bois massif","idioma":"fr","comprimento_livre_cm":440,"largura_livre_cm":330,"folga_por_lado_cm":95,"orcamento_brl":14000}
+```
+
+Use `url_localizada` quando preenchida e confira `idioma_ficha`. A ficha pode estar no idioma base ou em português. Preserve o SKU e o link original. Os modelos de referência continuam com seus próprios endereços. O preço em reais para Pix no Brasil exclui frete. Para exportar, confirme embalagem, destino, frete, tributos e prazo antes de apresentar um total.

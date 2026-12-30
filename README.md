@@ -22,6 +22,8 @@ python examples/room.py
 
 Substitua `CODIGO` pelo `sku` retornado. No exemplo, sobram 440 × 330 cm livres após descontar os obstáculos. O projetista escolheu 95 cm de folga em cada lado. Para uma mesa hipotética de 240 × 100 cm, sobram 100 e 115 cm em cada par de lados. Teste o espaço com as cadeiras em uso, portas abertas e a circulação necessária. O script considera apenas o retângulo externo, com a peça centralizada e duas orientações possíveis.
 
+Para buscar em outro idioma, use por exemplo `arbo-arch search 'table à manger' --idioma fr`. Confira o [exemplo e a lista de idiomas](docs/mcp.md#fichas-por-idioma). O preço brasileiro não inclui entrega internacional.
+
 ## Consumo da API pública
 
 | GET | O que consultar |

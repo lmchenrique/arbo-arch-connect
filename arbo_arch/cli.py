@@ -9,6 +9,7 @@ def main():
     for name in ["search", "models"]:
         search = modes.add_parser(name)
         search.add_argument("text", nargs="?", default="")
+        search.add_argument("--idioma", help="pt-BR, en, es, de, de-CH, de-AT, fr, ru, nl, da, ja")
         search.add_argument("--max-length-cm", type=float)
         search.add_argument("--max-width-cm", type=float)
         search.add_argument("--limit", type=int, default=10)

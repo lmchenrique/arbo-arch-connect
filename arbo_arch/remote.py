@@ -34,7 +34,8 @@ server = FastMCP(
         "For delivery outside Brazil, pass moeda_exportacao to buscar_pecas and consultar_peca, with "
         "preco_max_exportacao as the cap in that currency. These prices exclude packaging, freight and taxes, "
         "and packaging is still to be checked. Never estimate freight. The visitor enters the destination in url_previa. "
-        "Use preparar_cotacao for exports with the visitor's chosen moeda_exportacao, even for BRL. "
+        "Use consultar_sob_medida with idioma for custom designs, never stock prices. "
+        "Use preparar_cotacao for stock exports with the visitor's chosen moeda_exportacao, even for BRL. "
         "Use compor_ambiente with orcamento_exportacao and moeda_exportacao for an export budget. "
         "Never use a Brazilian Pix price as the international offer. Currency is independent of language. "
         "For visits to São Paulo or Indaiatuba, use preparar_visita. Keep the full fragment. Never book a visit. "
@@ -235,12 +236,19 @@ def preparar_orcamento(
 
 @server.tool(annotations=READ)
 def consultar_sob_medida(
-    termo: Annotated[str, Field(max_length=60)] = "", inicio: Annotated[int, Field(ge=0)] = 0
+    termo: Annotated[str, Field(max_length=100)] = "", inicio: Annotated[int, Field(ge=0)] = 0,
+    idioma: str | None = None,
 ) -> dict[str, object]:
-    """Search custom references by model words or reference ID only. No contact details.
-    Read at most 10 from inicio. Prices require staff review.
+    """Search made-to-order designs by ID, short model name or localized family. No personal data.
+    Pass idioma (pt-BR, en, es, de, de-AT, de-CH, fr, ru, nl, da, ja). Up to 10 from inicio.
+    Keep url_localizada including #ID when present, otherwise url. Distinguish the illustrated
+    cover from foto_referencia. 3D models are approximate. Staff confirm price and feasibility.
     """
-    return custom(json.loads((ROOT / "catalogo-ia/sob-medida.json").read_bytes()), termo, inicio)
+    def read_localized(lang):
+        file = ROOT / "catalogo-ia/colecoes" / ("made-to-order-" + lang.lower() + ".json")
+        return json.loads(file.read_bytes())
+    data = json.loads((ROOT / "catalogo-ia/sob-medida.json").read_bytes())
+    return custom(data, termo, inicio, idioma, read_localized)
 
 
 @server.tool(annotations=READ)

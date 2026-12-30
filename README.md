@@ -33,6 +33,18 @@ Substitua `CODIGO` pelo `sku` retornado. No exemplo, sobram 440 × 330 cm livres
 
 Para buscar em outro idioma, use por exemplo `arbo-arch search 'table à manger' --idioma fr`. Confira o [exemplo e a lista de idiomas](docs/mcp.md#fichas-por-idioma). O preço brasileiro não inclui entrega internacional.
 
+## Da sala ao orçamento internacional
+
+Rode o [exemplo de seleção por lugares](examples/dining.py) na raiz do projeto. Para uma sala livre de 400 × 281 cm e oito pessoas, com limite de 3.000 francos suíços por mesa, use
+
+```sh
+python -m examples.dining --room 400 281 --seats 8 --budget 3000 --currency CHF --lang de-CH
+```
+
+O cálculo fica no seu computador. Ele usa a largura máxima, gira o retângulo da mesa e testa 90 cm de cada lado. Altere a folga com `--gap` em cm e use `--arms` para cadeiras com braços. A folga inclui as cadeiras. Confira pés, portas e passagem com as pessoas sentadas.
+
+A [coleção de jantar](https://www.arboreal.com.br/catalogo-ia/colecoes/dining-tables.json) traz exemplos por capacidade. O script verifica preço e estoque no catálogo e busca outras opções mesmo quando o exemplo não cabe. Compara primeiro a capacidade mais próxima do mínimo, depois a maior folga disponível e o menor preço. Cada uma das até três opções tem sua própria prévia. Confira a foto e a medida do SKU, pois o bloco 3D pode representar apenas o modelo padrão. Embalagem, frete e impostos dependem da cotação.
+
 ## DWG por modelo ou por peça
 
 Com o SDK instalado, rode um dos exemplos na raiz do repositório. Escolha um nome de destino novo.

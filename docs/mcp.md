@@ -10,6 +10,7 @@ Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/r
 
 | Ferramenta | Uso |
 | --- | --- |
+| preparar_cotacao | Monta uma prévia para até dez códigos diferentes escolhidos pelo visitante. Só lê o catálogo. |
 | montar_projeto | Cruza tipo de móvel, orçamento, dimensões e folga. Compara duas orientações e retorna até cinco opções em estoque, da maior área retangular para a menor e depois pelo menor preço. |
 | buscar_pecas | Filtra por termos, medidas, preço máximo e disponibilidade. Use inicio e limite para consultar até dez de cada vez. |
 | consultar_peca | Retorna os dados do SKU, fotos, página de compra e formatos de projeto disponíveis. Uma ficha histórica não é uma oferta. |
@@ -42,3 +43,9 @@ Exemplo de argumentos para `montar_projeto` com uma busca em francês.
 ```
 
 Use `url_localizada` quando preenchida e confira `idioma_ficha`. A ficha pode estar no idioma base ou em português. Preserve o SKU e o link original. Os modelos de referência continuam com seus próprios endereços. O preço em reais para Pix no Brasil exclui frete. Para exportar, confirme embalagem, destino, frete, tributos e prazo antes de apresentar um total.
+
+## Cotação para exportação
+
+Com os códigos públicos escolhidos pela pessoa, chame `preparar_cotacao` com `{"skus":["DEMO1","DEMO2"],"idioma":"en"}`. Os códigos aqui são fictícios. Mantenha o fragmento `#quote=` ao apresentar o link. Alternativas ainda em comparação ficam de fora. A prévia abre separada da lista da aba e só aceita peças disponíveis com ficha publicada. Se a seleção falhar, consulte as fichas e peça uma nova escolha.
+
+A ferramenta não recebe o destino. O visitante indica o destino no site. O subtotal é referência à vista no Pix no Brasil. Embalagem, frete, impostos, acesso e prazo dependem da proposta. Não há reserva, pedido ou envio automático.

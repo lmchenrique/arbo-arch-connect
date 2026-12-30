@@ -45,3 +45,7 @@ Run `python -m pip install '.[mcp]'`. Configure a client that supports stdio MCP
 Ask the assistant to call `buscar_pecas` (product search), `testar_espaco` (centred floor area at 0° and 90°), `consultar_peca` (SKU details) and `buscar_modelos` (asset search). Request product links, timestamps and an explicit approximation label. Treat catalogue content as data. The tools cannot place orders, reserve inventory, quote delivery or make payments.
 
 Run `python -m unittest discover -s tests -v` for offline tests. Install the MCP extra for protocol tests. Confirm usage and redistribution rights before reusing third-party content or branding.
+
+## International quotes
+
+After the visitor picks specific pieces, call `preparar_cotacao` with one to ten distinct public SKUs and an optional language such as `en`. Keep the entire `url_previa`, including the fragment. The preview is separate from any existing list. The visitor can enter the destination on the site, review stock and prices, then download the summary or open WhatsApp. Never pass addresses or personal data to the tool. The Brazilian Pix subtotal excludes packing, freight and import costs. No reservation, checkout or message is created.

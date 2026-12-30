@@ -7,6 +7,7 @@ from mcp.types import ToolAnnotations
 from . import Catalog, fit, scene_link
 from .project import montar_projeto
 from .languages import locale, localize
+from .quote import preview
 
 server = FastMCP("Arbo Arch", instructions=(
         "If inclui_base is false, this is a standalone top without supports. "
@@ -34,6 +35,16 @@ def consultar_peca(sku: str, idioma: str | None = None) -> dict[str, object]:
     item = localize(products.get(sku), locale(idioma))
     return {"gerado_em": products.timestamp, "moeda": "BRL", "item": item,
             "arbo_arch": scene_link(item["sku"]) if item else None}
+
+
+@server.tool(annotations=READ)
+def preparar_cotacao(
+    skus: Annotated[list[str], Field(min_length=1, max_length=10)], idioma: str = "pt-BR"
+) -> dict[str, object]:
+    """Preview an export quote for distinct in-stock SKUs explicitly selected by the visitor.
+    Pass only public codes and language. Show url_previa to the visitor. No reservation, shipping rate or message.
+    """
+    return preview(Catalog.load(), skus, idioma)
 
 
 @server.tool(annotations=READ)

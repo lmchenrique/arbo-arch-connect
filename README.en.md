@@ -10,6 +10,18 @@
 
 Use this read-only Python client to look up Brazilian furniture by SKU, compare its footprint with an available floor area, and link a real product to a reusable reference model. A model can outlive a one-off piece.
 
+## From a dining room to an export estimate
+
+Run the [dining example](examples/dining.py) from the project root. This example asks for eight seats in a clear 400 × 281 cm room with a CHF 3,000 budget per table.
+
+```sh
+python -m examples.dining --room 400 281 --seats 8 --budget 3000 --currency CHF --lang de-CH
+```
+
+Room measurements stay local. The script checks both orientations using the widest point and 90 cm on each side. Set `--gap` in cm or add `--arms` for chairs with armrests. Chairs use some of the clearance. Check legs, door swings and the aisle behind seated guests.
+
+The [dining collection](https://www.arboreal.com.br/catalogo-ia/colecoes/dining-tables.json) includes examples by seating capacity. The script checks stock and export prices and considers other pieces even when the example does not fit. It ranks by closest capacity above or equal to the minimum, then by largest minimum clearance and lowest price. Up to three separate previews are returned. Check the stock photo and SKU dimensions as the 3D model may be a reference. Confirm packing, freight and taxes separately.
+
 ## CAD files for a selected model
 
 After installing the project, run `python -m examples.cad --model mj-300 room.zip` from the repository root. Or select an associated SKU with `python -m examples.cad --sku E3557 selection.zip`. Use a new output file. The [example](examples/cad.py) verifies each download against the manufacturer’s index and keeps reference dimensions separate from the product. Both DWGs use millimeters. The catalogue uses centimeters. Keep the ArboREAL attribution and check the actual piece before quoting. These are design references only. Manufacturing and asset resale are prohibited.

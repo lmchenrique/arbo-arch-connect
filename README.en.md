@@ -77,3 +77,7 @@ For a domestic purchase, use `preparar_orcamento` with one to ten stock codes th
 Use `preparar_visita(destino="loja", idioma="en")` for the Vila Leopoldina showroom in São Paulo or `preparar_visita(destino="fabrica", idioma="en")` for the Indaiatuba workshop, which requires an appointment. The optional `skus` list accepts up to ten distinct public stock codes. Keep the entire fragment of `url_visita`. The [visit page](https://www.arboreal.com.br/loja-conceito) checks the selection again. Visitors decide whether to message the team. No appointment, reservation or on-site availability is implied.
 
 After choosing a pair, open its complete `orcamento_projeto` from `compor_ambiente`. The fragment carries room dimensions and both furniture references into the Brazilian or international quote preview. The budget stays private. The visitor may opt in to attach the plan to their request.
+
+### International search
+
+For delivery outside Brazil, set `moeda_exportacao` on both `buscar_pecas` and `consultar_peca`. Set an optional per-item `preco_max_exportacao` in the same currency when searching. Share each item's complete `url_previa` including its currency and fragment. Freight, packaging, taxes, installation and delivery dates require a separate quote. Do not send personal details to the connector.

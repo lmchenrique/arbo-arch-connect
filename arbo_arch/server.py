@@ -12,6 +12,7 @@ from .project import montar_projeto
 from .languages import locale, localize
 from .quote import preview
 from .export_prices import ExportPrices, PATH
+from .export_search import check_filters, get_export, search_export
 from .catalog import _read
 from .purchase import domestic, custom
 from .composition import Room, Style, compose
@@ -19,6 +20,9 @@ from .redondas import publish
 
 server = FastMCP("Arbo Arch", instructions=(
         "When choosing between pieces, use comparar_pecas. Do not quote alternatives together. "
+        "For delivery outside Brazil, pass moeda_exportacao to buscar_pecas and consultar_peca, with "
+        "preco_max_exportacao as the cap in that currency. These prices exclude packaging, freight and taxes, "
+        "and packaging is still to be checked. Never estimate freight. The visitor enters the destination in url_previa. "
         "Use preparar_cotacao for exports with the visitor's chosen moeda_exportacao, even for BRL. "
         "Use compor_ambiente with orcamento_exportacao and moeda_exportacao for an export budget. "
         "Never use a Brazilian Pix price as the international offer. Currency is independent of language. "
@@ -58,16 +62,32 @@ def preparar_visita(
 def buscar_pecas(texto: str = "", preco_max_brl: float | None = None,
                  comprimento_max_cm: float | None = None, largura_max_cm: float | None = None,
                  somente_estoque: bool = False, limite: Annotated[int, Field(ge=1, le=40)] = 10, inicio: Annotated[int, Field(ge=0)] = 0, idioma: str | None = None,
-                 lugares_min: Annotated[int, Field(ge=1, le=100, strict=True)] | None = None, com_bracos: bool = False) -> dict[str, object]:
-    """Find products. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja for local product links. BRL excludes any unquoted delivery costs. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation.
-    Round searches return only dining tables with a confirmed outline in mesa_redonda. diametro_teorico is a size reference, never an offer. If excede_limites is true, do not suggest it."""
+                 lugares_min: Annotated[int, Field(ge=1, le=100, strict=True)] | None = None, com_bracos: bool = False,
+                 moeda_exportacao: str | None = None, preco_max_exportacao: float | None = None) -> dict[str, object]:
+    """Find products. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja for local product links. Default price is Brazilian Pix without freight. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation.
+    Round searches return only dining tables with a confirmed outline in mesa_redonda. diametro_teorico is a size reference, never an offer. If excede_limites is true, do not suggest it.
+    For delivery outside Brazil pass moeda_exportacao (three-letter currency code, even BRL) and optionally preco_max_exportacao
+    in that currency, never preco_max_brl. Export results are always in stock. Each preco excludes packaging, freight and taxes.
+    Explain conferencias_logistica and that packaging is still to be checked. Do not estimate freight from weight or size.
+    Share url_previa with its entire fragment. The visitor enters the destination there. Never ask for an address or contact."""
+    check_filters(moeda_exportacao, preco_max_exportacao, preco_max_brl)
+    if moeda_exportacao is not None:
+        return search_export(Catalog.load(), _read("export"), moeda_exportacao, texto, preco_max_exportacao,
+                             comprimento_max_cm, largura_max_cm, limite, inicio, idioma, lugares_min, com_bracos)
     return Catalog.load().search(texto, preco_max_brl, comprimento_max_cm, largura_max_cm,
                                  somente_estoque, limite, inicio, idioma, lugares_min, com_bracos)
 
 
 @server.tool(annotations=READ)
-def consultar_peca(sku: str, idioma: str | None = None) -> dict[str, object]:
-    """Look up a current SKU. Check disponibilidade. Missing prices require confirmation."""
+def consultar_peca(sku: str, idioma: str | None = None,
+                   moeda_exportacao: str | None = None) -> dict[str, object]:
+    """Look up a current SKU. Check disponibilidade. Missing prices require confirmation.
+    Without moeda_exportacao the price is Pix in Brazil. For delivery outside Brazil pass moeda_exportacao
+    (three-letter currency code, even BRL). That preco excludes packaging, freight and taxes, and packaging is still
+    to be checked. A null item means no export offer. Never replace it with the Pix price. Share url_previa complete.
+    The visitor enters the destination there. Never ask for an address or contact."""
+    if moeda_exportacao is not None:
+        return get_export(Catalog.load(), _read("export"), moeda_exportacao, sku, idioma)
     products = Catalog.load()
     item = localize(publish(products.get(sku)), locale(idioma))
     return {"gerado_em": products.timestamp, "moeda": "BRL", "item": item,

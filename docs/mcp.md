@@ -8,7 +8,7 @@ O serviço tem acesso a dois arquivos públicos de catálogo. Use apenas os term
 
 “Para esta mesa, preciso da planta em CAD para conferir as passagens e do volume 3D para o projeto. Mostre o que muda entre o desenho e a peça que está à venda.”
 
-Consulte `consultar_peca` para conferir o SKU e o campo `modelo_id`. Use `arquivos.dwg` para as três vistas, `arquivos.dwg_3d` para o volume sem textura e `arquivos.dxf` para a alternativa em 2D. Em `montar_projeto`, os vínculos ficam em `arquivos_referencia`. Se o projeto parte de um padrão sem SKU, use `buscar_modelos`. Compare `medidas_referencia_cm` com `medidas_cm`. O desenho está em milímetros. Não preencha dados desconhecidos com valores da referência.
+Consulte `consultar_peca` para conferir o SKU e o campo `modelo_id`. Use `arquivos.dwg` para as três vistas, `arquivos.dwg_3d` para o volume sem textura e `arquivos.dxf` para a alternativa em 2D. Em `montar_projeto`, os vínculos ficam em `arquivos_referencia`. Se o projeto parte de um padrão sem SKU, use `buscar_modelos`. Compare `medidas_referencia_cm` com `medidas_cm`. A partir da versão 0.5.3, o resumo do projeto também preserva as unidades de cada arquivo em `unidades_arquivos` e a espessura do modelo em `espessura_referencia_cm`, quando disponíveis. Confira `espessura_cm` na peça. Os DWG da coleção usam milímetros. Não preencha dados desconhecidos com valores da referência.
 
 ## Exemplo com o cliente Python
 

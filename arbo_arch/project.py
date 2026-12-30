@@ -44,6 +44,8 @@ def brief(item):
         "condicao_localizada",
         "pendencia_medidas",
         "perfil_largura_cm",
+        "espessura_cm",
+        "inclui_base",
         "pendencia_altura",
         "imagem_representativa",
         "colecao_modelo",
@@ -94,7 +96,12 @@ def select(products, text, length, width, gap, budget, limit=3, idioma=None):
         "gerado_em": products.timestamp,
         "moeda": "BRL",
         "criterio": "Maior área retangular que cabe, depois menor preço. Frete a confirmar.",
-        "aviso": "Confira a oferta, o acesso e as cadeiras. O bloco de referência pode diferir da peça.",
+        "aviso": (
+            "Tampo avulso sem base. O teste considera apenas a projeção no piso. "
+            "Espessura não indica altura de instalação. Confirme os apoios e o acesso."
+            if any(row[3].get("inclui_base") is False for row in choices[:limit])
+            else "Confira a oferta, o acesso e as cadeiras. O bloco de referência pode diferir da peça."
+        ),
         "total": len(choices),
         "itens": [x[3] for x in choices[:limit]],
     }

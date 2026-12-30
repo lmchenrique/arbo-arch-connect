@@ -22,6 +22,21 @@ class Project(unittest.TestCase):
             select(Catalog(FEED), "mesa de centro", 440, 300, 100, 1000)["total"]
         )
 
+    def test_separate_tabletop(self):
+        top=dict(ITEM, nome="Tampo de Madeira", categoria="Tampo de Madeira", inclui_base=False,
+                 espessura_cm=4.5, medidas_cm=dict(comprimento=230, largura=40, altura=None))
+        c=Catalog(dict(FEED,itens=[top]))
+        for text in ["mesa","mesa de jantar","dining table","table à manger","Esstisch"]:
+            self.assertEqual(select(c, text, 440, 300, 100, 1000)["total"],0)
+        for text in ["Tampo de Madeira","Tabletop","Tablero de mesa","Tischplatte","Plateau de table",
+                     "Столешница","Tafelblad","Bordplade","テーブル天板"]:
+            result=select(c, text, 440, 300, 100, 1000)
+            self.assertIn("sem base",result["aviso"])
+            item=result["itens"][0]
+            self.assertIs(item["inclui_base"],False)
+            self.assertEqual(item["espessura_cm"],4.5)
+            self.assertIsNone(item["medidas_cm"]["altura"])
+
     def test_rotation(self):
         r = select(Catalog(FEED), "mesa", 300, 440, 100, 1000)
         self.assertEqual(

@@ -64,3 +64,19 @@ class Composition(unittest.TestCase):
         self.assertRaises(ValueError,compose,self.p,self.m,"estar",500,450,80,15000,10)
         self.m.timestamp="another"
         self.assertRaises(FeedError,self.calc,500,450,70,10000)
+
+    def test_planner_locales(self):
+        other = self.calc(380, 395, 75, 2900.15, 15)["opcoes"][0]
+        fragment = other["previa"].split("#")[1]
+        for lang in ["pt-BR", "en", "es", "de", "de-AT", "de-CH", "fr", "ru", "nl", "da", "ja"]:
+            with self.subTest(lang=lang):
+                suffix = "" if lang == "pt-BR" else lang.lower() + "/"
+                link = BASE + "/modelos/composicao/" + suffix
+                data = self.calc(380, 395, 75, 2900.15, 15, idioma=lang)
+                self.assertEqual(data["idioma"], lang)
+                self.assertEqual(data["planejador"], link)
+                self.assertEqual(data["opcoes"][0]["previa"], link + "#" + fragment)
+                self.assertEqual(data["opcoes"][0]["subtotal_brl"], other["subtotal_brl"])
+                self.assertEqual(self.calc(100, 100, 75, 1, idioma=lang)["planejador"], link)
+        self.assertEqual(self.calc(380, 395, 75, 2900.15, 15, idioma="EN-us")["idioma"], "en")
+        self.assertRaises(ValueError, self.calc, 380, 395, 75, 2900.15, 15, idioma="../en")

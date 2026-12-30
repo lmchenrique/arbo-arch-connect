@@ -52,4 +52,4 @@ After the visitor picks specific pieces, call `preparar_cotacao` with one to ten
 
 ## Plan a room with two pieces
 
-Use [compor_ambiente](docs/mcp.md#compor-com-duas-peças) to select a dining table and console, coffee table and armchair, or console and bench under a single BRL budget. Pass clear measurements and gaps in cm. Each [preview](https://www.arboreal.com.br/modelos/composicao/) shows a floor plan and two unscaled reference models. Share the full URL only if the recipient can see the room dimensions. It excludes your budget. Confirm price, access and delivery separately.
+Use [compor_ambiente](docs/mcp.md#compor-com-duas-peças) to select a dining table and console, coffee table and armchair, or console and bench under a single BRL budget. Pass clear measurements and gaps in cm. Set `idioma="en"` to open the room, product pages and quote preview in English. Each [preview](https://www.arboreal.com.br/modelos/composicao/en/) shows a floor plan and two unscaled reference models. Share the full URL only if the recipient can see the room dimensions. It excludes your budget. Confirm price, access and delivery separately.

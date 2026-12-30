@@ -38,6 +38,15 @@ def _positive(n):
     return type(n) in (int, float) and math.isfinite(n) and n > 0
 
 
+def max_width(item):
+    """Use the widest documented point of an irregular piece, never the nominal width alone."""
+    size, profile = item.get("medidas_cm") or {}, item.get("perfil_largura_cm") or {}
+    if not isinstance(size, dict) or not isinstance(profile, dict):
+        return None
+    widths = (size.get("largura"), profile.get("maior"))
+    return max((n for n in widths if _positive(n) and n < 1e6), default=None)
+
+
 def scene_link(sku):
     if not isinstance(sku, str) or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,80}", sku):
         raise ValueError("Código inválido.")
@@ -51,7 +60,7 @@ def fit(item, room_length_cm, room_width_cm, clearance_cm):
     if item.get("revisao_dimensional") or item.get("pendencia_medidas"):
         return {"cabe": None, "aviso": "Medidas em revisão. Consulte a fábrica antes de avaliar o encaixe."}
     size = item.get("medidas_cm") or {}
-    length, width = size.get("comprimento"), size.get("largura")
+    length, width = size.get("comprimento"), max_width(item)
     warning = ("Estimativa pelo retângulo externo. Confirmar cadeiras, portas, pilares, "
                "rota de acesso e circulação com o profissional responsável.")
     if not all(_positive(n) for n in (length, width)):
@@ -130,7 +139,7 @@ class Catalog:
                 continue
             measured = item.get("medidas_cm") or {}
             criteria = ((max_brl, item.get("preco_brl")), (max_length_cm, measured.get("comprimento")),
-                        (max_width_cm, measured.get("largura")))
+                        (max_width_cm, max_width(item)))
             if any(cap is not None and (not _positive(n) or n > cap) for cap, n in criteria):
                 continue
             if query.matches(item):

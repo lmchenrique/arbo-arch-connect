@@ -3,14 +3,13 @@ from decimal import Decimal
 import re
 from typing import Literal
 
-from .catalog import BASE, FEEDS, FeedError, _positive
+from .catalog import BASE, FEEDS, FeedError, _positive, max_width
 from .languages import category, locale, localize, normal
 from .project import brief
 
 Room = Literal["jantar", "estar", "hall"]
 Style = Literal["combinado", "organico", "retas", "economia"]
 PAIRS = {"jantar": ("MJ", "AP"), "estar": ("MC", "PO"), "hall": ("AP", "BA")}
-AXES = ("comprimento", "largura", "altura")
 CAVEAT = ("Estudo retangular de duas peças. Reserve portas, janelas, obstáculos, cadeiras em uso, "
           "passagem, montagem e entrega à parte. Preços Pix no Brasil, sem frete ou serviços. "
           "As imagens e o GLB de referência não representam fielmente o SKU.")
@@ -27,7 +26,7 @@ def cents(n):
 
 def dimensions(item):
     d = item.get("medidas_cm") or {}
-    return tuple(d.get(k) for k in AXES)
+    return d.get("comprimento"), max_width(item), d.get("altura")
 
 
 def eligible(item, models):

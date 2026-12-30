@@ -3,7 +3,7 @@
 import re
 from typing import Annotated
 
-from .catalog import BASE, FEEDS, Catalog, _positive, fit, scene_link
+from .catalog import BASE, FEEDS, Catalog, _positive, fit, max_width, scene_link
 from .languages import localize, parse
 
 
@@ -119,7 +119,7 @@ def select(products, text, length, width, gap, budget, limit=3, idioma=None):
             else {},
         }
         choices.append(
-            (-(size["comprimento"] * size["largura"]), price, item["sku"], row)
+            (-(size["comprimento"] * max_width(item)), price, item["sku"], row)
         )
     choices.sort(key=lambda x: x[:3])
     return {

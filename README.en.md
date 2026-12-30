@@ -68,6 +68,8 @@ In `preparar_cotacao`, use `exportacao` to review delivery requirements separate
 
 Use the [customer page](https://www.arboreal.com.br/catalogo-ia/orcamento/) to prepare editable text for an existing chat. The page is in Portuguese. The [optional skill](skills/arboreal-projetos/SKILL.md) instructs the assistant to respond in the visitor’s language. The MCP connection is separate and read-only.
 
+Use `comparar_pecas` to compare alternatives without combining their prices. Pass 2–10 active SKUs and `mercado="brasil"` for domestic Pix offers. For exports use `mercado="exportacao"`, `moeda_exportacao="USD"` (or the buyer's chosen currency) and `idioma="en"`. Keep each separate export preview link including the currency and fragment. Room clearance and seating are estimates. Check chair width, arm clearance, table legs and delivery access before purchase.
+
 For a domestic purchase, use `preparar_orcamento` with one to ten stock codes the visitor explicitly selected together. Keep the entire `url_previa` and the `arbo_arch` link of each piece. Do not combine alternatives. The Pix subtotal excludes freight and assembly. For custom furniture, `consultar_sob_medida` returns options without prices. See the [Python example](examples/buyer.py). Do not pass contact details or addresses.
 
 ## Showroom and workshop visits

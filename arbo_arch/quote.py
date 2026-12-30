@@ -3,7 +3,7 @@ import math
 import re
 from decimal import Decimal
 
-from .catalog import BASE, FEEDS
+from .catalog import BASE, FEEDS, max_width
 from .languages import locale, localize
 
 
@@ -18,7 +18,7 @@ def _piece(item, lang):
     if not isinstance(source, dict) or not isinstance(profile, dict):
         raise ValueError("Confira a ficha da peça.")
     dims = {key: _measure(source.get(key)) for key in ("comprimento", "largura", "altura")}
-    dims["largura"] = max(filter(None, (dims["largura"], _measure(profile.get("maior")))), default=None)
+    dims["largura"] = max_width(item)
     top = item.get("inclui_base") is False
     if top:
         dims["altura"] = None

@@ -18,6 +18,7 @@ Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/r
 
 | Ferramenta | Uso |
 | --- | --- |
+| comparar_pecas | Preços separados para escolher uma opção. Aceita sala em centímetros, tipo de cadeira e número de lugares. |
 | preparar_orcamento | Prévia Pix no Brasil, links de compra e Arbo Arch. Use apenas códigos escolhidos em conjunto. |
 | consultar_sob_medida | Referências de encomenda e perguntas para a equipe. Sem preço. |
 | preparar_cotacao | Monta uma prévia internacional para até dez códigos diferentes escolhidos pelo visitante. Só lê o catálogo. |
@@ -30,9 +31,34 @@ Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/r
 
 Os filtros aceitam termos em português e alguns equivalentes, como dining table, bench e coffee table. As dimensões estão em centímetros. Confirme o valor em reais na ficha antes de apresentar a proposta. O custo mostrado corresponde ao pagamento por Pix, sem transporte. Confira se a foto mostra a peça específica. O bloco padrão pode ter tamanho, cor ou desenho diferentes. Não use o arquivo como instrução de fabricação.
 
+## Como comparar alternativas
+
+Quando o cliente vai escolher uma peça, consulte `comparar_pecas`. Primeiro, confirme os códigos em estoque com `buscar_pecas`. Este exemplo usa códigos da consulta de 30/12/2026. A disponibilidade pode mudar.
+
+```json
+{
+  "skus": ["E3158", "E2691"],
+  "mercado": "brasil",
+  "espaco": {"comprimento_cm": 540, "largura_cm": 300, "folga_cm": 90},
+  "lugares_min": 12,
+  "com_bracos": true
+}
+```
+
+A resposta traz os preços individuais e o link `url_comparacao`. Mantenha o trecho iniciado por `#comparar=`. Cada item também tem sua própria `url_previa`. A consulta rejeita a lista inteira se um código estiver indisponível, repetido ou sem preço válido. Atualize a busca se a oferta venceu. Para comprar peças juntas no Brasil, use `preparar_orcamento`.
+
+Passe as três medidas de espaço juntas ou omita o objeto. A folga parte da borda do móvel centralizado. Ela não desconta a cadeira ocupada. Para estimar lugares, envie `lugares_min` e `com_bracos` juntos. Uma estimativa nula pede confirmação. Antes de afirmar que os braços entram sob o tampo, confira o vão livre e a posição dos pés.
+
+Para exportar, escolha `"mercado":"exportacao"`, informe `"moeda_exportacao":"EUR"` ou a moeda solicitada e, se quiser, `"idioma":"fr"`. Até BRL exige o parâmetro de moeda na exportação. Cada opção tem uma cotação própria. Preserve a moeda e o fragmento do link. Frete, montagem, tributos e data de entrega dependem da conferência da equipe.
+
+```sh
+python examples/buyer.py --comparar E3158 E2691
+python examples/buyer.py --comparar E3158 E2691 --exportar EUR
+```
+
 ## Tampo com borda natural
 
-A largura comercial pode ser menor que a largura máxima. Use medidas_cm.largura para testar a passagem. A ferramenta consultar_peca mostra o perfil_largura_cm quando há medidas detalhadas. Se o campo faltar, confira a maior largura com a fábrica. Uma pendencia_medidas ou dimensão nula deixa a validação em aberto. Não use a medida do bloco de referência como medida da peça real.
+A largura comercial pode ser menor que a largura máxima. Use o maior valor entre medidas_cm.largura e perfil_largura_cm.maior para testar a passagem. A ferramenta consultar_peca mostra o perfil_largura_cm quando há medidas detalhadas. Se o campo faltar, confira a maior largura com a fábrica. Uma pendencia_medidas ou dimensão nula deixa a validação em aberto. Não use a medida do bloco de referência como medida da peça real.
 
 Veja as duas plantas no [estudo de retrofit do apartamento](https://www.arboreal.com.br/projetos/estudos/retrofit-sala-jantar-apartamento-sp/). A consulta de 30 de dezembro de 2026 mostra como uma diferença de 19 cm entre peça e modelo altera as passagens laterais. Os preços da página registram aquela data.
 

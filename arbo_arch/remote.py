@@ -16,6 +16,7 @@ from .catalog import BASE, FEEDS, MAX_BYTES, Catalog, FeedError, fit
 from .project import ProjectLimit, brief, select
 from .languages import locale, localize
 from .quote import preview
+from .purchase import domestic, custom
 from .composition import Room, Style, compose
 
 ROOT = Path("/catalogue")
@@ -135,6 +136,29 @@ def compor_ambiente(
     Prices are Brazilian Pix references. Quote exports separately. Never send personal information."""
     return compose(snapshot(), snapshot("models"), ambiente, largura_cm, profundidade_cm,
                    folga_cm, orcamento_brl, reserva_cadeiras_cm, estilo, idioma, limite)
+
+
+@server.tool(annotations=READ)
+def preparar_orcamento(
+    skus: Annotated[list[str], Field(min_length=1, max_length=10)]
+) -> dict[str, object]:
+    """Brazil only. Compute Pix subtotal for 1-10 distinct stock pieces explicitly chosen together.
+    Never add alternatives. Show url_previa with its entire #pecas= fragment, product links and
+    each arbo_arch link to open the piece in the planner. Avoid fit claims for medidas_em_revisao.
+    No freight, reservation or purchase. Only product codes, never contact details or addresses.
+    For made-to-order pieces use consultar_sob_medida. For export use preparar_cotacao.
+    """
+    return domestic(snapshot(), skus)
+
+
+@server.tool(annotations=READ)
+def consultar_sob_medida(
+    termo: Annotated[str, Field(max_length=60)] = "", inicio: Annotated[int, Field(ge=0)] = 0
+) -> dict[str, object]:
+    """Search custom references by model words or reference ID only. No contact details.
+    Read at most 10 from inicio. Prices require staff review.
+    """
+    return custom(json.loads((ROOT / "catalogo-ia/sob-medida.json").read_bytes()), termo, inicio)
 
 
 @server.tool(annotations=READ)

@@ -17,7 +17,7 @@ class FeedError(ValueError):
 
 
 def _read(feed):
-    req = Request(BASE + FEEDS[feed], headers={
+    req = Request(BASE + ("/catalogo-ia/sob-medida.json" if feed == "custom" else FEEDS[feed]), headers={
         "Accept": "application/json",
         "User-Agent": "ArboArchConnect/0.4 (+https://github.com/lmchenrique/arbo-arch-connect)"
     })

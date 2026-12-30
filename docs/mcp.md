@@ -18,6 +18,8 @@ Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/r
 
 | Ferramenta | Uso |
 | --- | --- |
+| preparar_orcamento | Prévia Pix no Brasil, links de compra e Arbo Arch. Use apenas códigos escolhidos em conjunto. |
+| consultar_sob_medida | Referências de encomenda e perguntas para a equipe. Sem preço. |
 | preparar_cotacao | Monta uma prévia para até dez códigos diferentes escolhidos pelo visitante. Só lê o catálogo. |
 | montar_projeto | Cruza tipo de móvel, orçamento, dimensões e folga. Compara duas orientações e retorna até cinco opções em estoque, da maior área retangular para a menor e depois pelo menor preço. |
 | buscar_pecas | Filtra por termos, medidas, preço máximo e disponibilidade. Use inicio e limite para consultar até dez de cada vez. |
@@ -100,3 +102,9 @@ A versão 0.5.5 indica quais peças têm medidas incompletas ou em revisão no c
 A partir de 0.5.6, em `preparar_cotacao`, o campo `exportacao.demonstracao.url` leva ao filme no idioma escolhido. Para perguntas sobre a entrada no imóvel, use `recebimento` e peça as medidas de acesso em `exportacao.conferir_acesso`. Os links `embalagem` e `montagem` abrem as outras cenas. [Exemplo em português](https://www.arboreal.com.br/internacional/entrega/#cena-6).
 
 A mesa MJ-240 ilustra o trajeto. O número de caixas, o prazo, a entrega dentro do imóvel e a montagem exigem confirmação para o pedido. Verifique cada volume embalado, inclusive o peso bruto, antes de comparar com elevadores ou estimar o frete.
+
+## Orçamento no Brasil
+
+Em `preparar_orcamento`, passe apenas `{"skus":["DEMO1","DEMO2"]}` (exemplo fictício). Um código equivale a uma unidade. O subtotal não inclui frete ou montagem. A prévia rejeita a lista toda se houver peça sem oferta, duplicação ou catálogo com mais de uma hora. Preserve o fragmento de `url_previa` e o parâmetro de `arbo_arch` de cada item. A página relê o preço, sem gravar um pedido. Use `compra_online` para decidir entre a ficha de compra e o atendimento.
+
+Para encomenda, `consultar_sob_medida` aceita por exemplo `{"termo":"Mesa Curva","inicio":0}`. Avance com `proximo_inicio` até receber null. A referência não confirma o preço ou a viabilidade da medida. A skill inclui o roteiro de atendimento. Nunca envie dados pessoais às ferramentas.

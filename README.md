@@ -127,3 +127,12 @@ Depois da escolha de um par, abra o campo `orcamento_projeto` de `compor_ambient
 ### Busca internacional
 
 Em `buscar_pecas`, combine `moeda_exportacao` com o teto opcional `preco_max_exportacao`. Confira o SKU com `consultar_peca` na mesma moeda. O teto vale para o móvel sem o frete. [Exemplo para oito lugares com preço em euros](docs/mcp.md#escolher-uma-peça-pelo-preço-de-exportação).
+
+[Exemplo para escritórios de arquitetura](examples/export.py) com a instalação MCP. O programa devolve até três alternativas, confirma preço e estoque de cada uma, separa a foto de fábrica das ilustrações e fornece o modelo de referência e a prévia individual quando disponíveis. Use o link completo da prévia para que o cliente informe o destino.
+
+```sh
+python examples/export.py --currency EUR --budget 3200 --seats 8 --lang de --shape round
+python examples/export.py --currency EUR --budget 3200 --seats 8 --lang pt-BR --armrests
+```
+
+A primeira consulta considera cadeiras sem braços. A segunda admite outros formatos para acomodar oito com braços. Use `--width` e `--length` para limitar a peça em centímetros após descontar a circulação. Um resultado vazio pode incluir um diâmetro teórico para o arquiteto estudar. A equipe ainda precisa avaliar a fabricação e o valor.

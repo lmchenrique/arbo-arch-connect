@@ -81,3 +81,12 @@ After choosing a pair, open its complete `orcamento_projeto` from `compor_ambien
 ### International search
 
 For delivery outside Brazil, set `moeda_exportacao` on both `buscar_pecas` and `consultar_peca`. Set an optional per-item `preco_max_exportacao` in the same currency when searching. Share each item's complete `url_previa` including its currency and fragment. Freight, packaging, taxes, installation and delivery dates require a separate quote. Do not send personal details to the connector.
+
+Run the [architecture practice example](examples/export.py) after installing the MCP extra. It checks up to three alternatives against a second stock and price lookup. Each has a separate quote link. Send no personal data.
+
+```sh
+python examples/export.py --currency EUR --budget 3200 --seats 8 --lang de --shape round
+python examples/export.py --currency EUR --budget 3200 --seats 8 --lang en --armrests
+```
+
+Use `--armrests` for dining chairs with arms. The default assumes chairs without arms. Optional `--width` and `--length` limit the furniture itself in centimetres after allowing for circulation. A theoretical diameter is a design reference only. Confirm feasibility, price, fitted base and delivery separately.

@@ -84,7 +84,7 @@ Experimente pedir ao assistente o seguinte.
 
 > Busque mesas em estoque até R$ 14 mil. Tenho 440 × 330 cm livres e preciso de pelo menos 95 cm por lado. Mostre as medidas e a orientação que funcionou. Informe a data de consulta, o link da peça e se o bloco é uma referência. Separe o frete a confirmar.
 
-O servidor expõe `buscar_pecas`, `consultar_peca`, `buscar_modelos`, `testar_espaco`, `montar_projeto`, `compor_ambiente`, `preparar_orcamento`, `consultar_sob_medida` e `preparar_cotacao`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
+O servidor expõe `preparar_visita`, `ver_imagem`, `buscar_pecas`, `consultar_peca`, `buscar_modelos`, `testar_espaco`, `montar_projeto`, `compor_ambiente`, `preparar_orcamento`, `consultar_sob_medida` e `preparar_cotacao`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
 
 ## Indicação por parceiros
 
@@ -113,3 +113,9 @@ O [estudo interativo](https://www.arboreal.com.br/modelos/composicao/) combina d
 Passe `idioma` na busca de produtos ou modelos. Confira `idioma_modelo` antes de enviar `modelo_url_localizada` ao arquiteto. Esse endereço leva aos arquivos de estudo. A compra usa a ficha do SKU em `url_localizada`.
 
 Em `preparar_cotacao`, o objeto `exportacao` separa a triagem logística do subtotal da compra. `medidas_peca_cm` e `peso_peca_kg` descrevem o móvel sem embalagem. Confira `origem_peso` e `conferencias_logistica`. Para as peças em `verificar_carga_especial`, verifique com a logística se a peça segue inteira ou em volumes separados. A equipe ainda precisa pesar e medir cada embalagem, verificar a rota e combinar a descarga. Mesmo uma lista vazia exige cotação. O visitante informa o destino na prévia.
+
+## Visita com uma seleção de peças
+
+Para consultar onde ver os móveis da [Loja Conceito em São Paulo](https://www.arboreal.com.br/loja-conceito#loja), use `preparar_visita(destino="loja", skus=["E6191"])`. Confira o estoque antes de usar o código deste exemplo. Para conhecer a [fábrica de Indaiatuba](https://www.arboreal.com.br/loja-conceito#fabrica), use `destino="fabrica"`. A fábrica recebe visitas mediante agendamento. Sem códigos, a consulta devolve a localização e o link geral.
+
+Conserve o fragmento completo de `url_visita`. Ele leva até dez códigos públicos diferentes. A página confere o estoque novamente e permite escolher quais peças mencionar. A pessoa decide se envia a mensagem. A equipe confirma o horário e se a peça está no local. A consulta não agenda nem reserva.

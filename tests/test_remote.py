@@ -36,7 +36,8 @@ class Remote(unittest.IsolatedAsyncioTestCase):
 
     async def test_tools(self):
         ts = await self.r.server.list_tools()
-        self.assertEqual(len(ts), 12)
+        self.assertEqual(len(ts), 13)
+        self.assertIn("preparar_visita", {tool.name for tool in ts})
         self.assertIn("ver_imagem", {tool.name for tool in ts})
         self.assertTrue(
             all(

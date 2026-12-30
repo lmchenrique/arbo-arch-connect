@@ -32,7 +32,8 @@ def register_comparison(server, read, load, load_prices):
         Brazil: share the full url_comparacao including #comparar=. Export: ask for
         moeda_exportacao (even BRL) and share each item's individual url_previa instead.
         Use espaco for rectangular room dimensions and requested table-to-wall clearance in cm.
-        Pass lugares_min and com_bracos together for estimated seats. Check height, leg placement
+        Pass lugares_min and com_bracos together for estimated seats.
+        mesa_redonda appears only for a confirmed round outline. Check height, leg placement
         and arm clearance separately. Never guarantee fit or delivery. No personal details."""
         if (mercado == "exportacao") != (moeda_exportacao is not None):
             raise ValueError("Informe a moeda somente para exportação, inclusive se for BRL.")

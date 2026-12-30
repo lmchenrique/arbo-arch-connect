@@ -22,6 +22,7 @@ from .quote import preview
 from .export_prices import ExportPrices, PATH
 from .purchase import domestic, custom
 from .composition import Room, Style, compose
+from .redondas import publish
 
 ROOT = Path("/catalogue")
 HOST = "www.arboreal.com.br"
@@ -132,7 +133,8 @@ def buscar_pecas(
     idioma: str | None = None,
     lugares_min: Annotated[int, Field(ge=1, le=100, strict=True)] | None = None, com_bracos: bool = False,
 ) -> dict[str, object]:
-    """Find current furniture by type, wood, finish or SKU. Dimensions in cm. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja. BRL, excluding freight. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation."""
+    """Find current furniture by type, wood, finish or SKU. Dimensions in cm. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja. BRL, excluding freight. For dining tables use lugares_min with com_bracos=true for chairs with armrests. Estimates only. Check leg positions, chair width and circulation.
+    Round searches return only dining tables with a confirmed outline in mesa_redonda. diametro_teorico is a size reference, never an offer. If excede_limites is true, do not suggest it."""
     page(limite, inicio)
     res = snapshot().search(
         texto,
@@ -155,7 +157,7 @@ def consultar_peca(sku: str, idioma: str | None = None) -> dict[str, object]:
         "gerado_em": c.timestamp,
         "fonte": BASE + FEEDS["products"],
         "moeda": "BRL",
-        "item": localize(c.get(code(sku)), locale(idioma)),
+        "item": localize(publish(c.get(code(sku))), locale(idioma)),
     }
 
 
@@ -318,7 +320,7 @@ def fetch(id: str) -> dict[str, object]:
     if kind not in ("sku", "id"):
         raise ValueError("Use o identificador de search.")
     c = snapshot("products" if kind == "sku" else "models")
-    i = c.get(code(identifier))
+    i = publish(c.get(code(identifier)))
     if not i:
         raise ValueError("Resultado ausente na atualização atual.")
     return {

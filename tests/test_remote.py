@@ -36,7 +36,8 @@ class Remote(unittest.IsolatedAsyncioTestCase):
 
     async def test_tools(self):
         ts = await self.r.server.list_tools()
-        self.assertEqual(len(ts), 11)
+        self.assertEqual(len(ts), 12)
+        self.assertIn("ver_imagem", {tool.name for tool in ts})
         self.assertTrue(
             all(
                 t.annotations.readOnlyHint and not t.annotations.destructiveHint

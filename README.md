@@ -7,6 +7,8 @@ Copie o texto para a sua conversa ou use a skill nas contas que permitirem o env
 
 [Conectar um assistente por MCP remoto](docs/mcp.md) · [Exemplo com medidas e orçamento](examples/remote.py)
 
+[Ver a peça na conversa](docs/mcp.md#mostrar-uma-imagem-no-assistente) · [Exemplo de consulta visual](examples/view.py)
+
 [English guide](README.en.md) · [Atribuição e afiliados](docs/afiliados.md) · [Arquivos 3D](docs/modelos.md)
 
 Consulte móveis de madeira da ArboREAL, teste a área livre de uma sala e abra a ficha da peça no Arbo Arch. O catálogo de modelos permite projetar com um bloco padrão mesmo quando aquela peça de estoque já saiu. Confirme o SKU antes de apresentar uma oferta.

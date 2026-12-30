@@ -13,6 +13,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
 from .catalog import BASE, FEEDS, MAX_BYTES, Catalog, FeedError, fit
+from .visual import register
 from .project import ProjectLimit, brief, select
 from .languages import locale, localize
 from .quote import preview
@@ -28,6 +29,8 @@ server = FastMCP(
         "Use preparar_cotacao for exports with the visitor's chosen moeda_exportacao, even for BRL. "
         "Use compor_ambiente with orcamento_exportacao and moeda_exportacao for an export budget. "
         "Never use a Brazilian Pix price as the international offer. Currency is independent of language. "
+        "When asked to show images, use ver_imagem for one authorized public SKU or model. "
+        "Distinguish reference models, illustrations, representative and actual photos by natureza. "
         "For visual comparisons, show apresentacao.ambiente first, then apresentacao.estudio "
         "for the same SKU. Both are illustrative. Use foto_peca and the listing for real details. "
         "Do not infer dimensions, materials or included accessories from a render. "
@@ -94,6 +97,9 @@ def code(s):
 def page(n, offset):
     if not 1 <= n <= 10 or not 0 <= offset <= 100000:
         raise ValueError("De 1 a 10 resultados. Início entre 0 e 100000.")
+
+
+register(server, READ, snapshot, Path("/vistas"))
 
 
 @server.tool(annotations=READ)

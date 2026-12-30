@@ -5,6 +5,7 @@ from pydantic import Field
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from . import Catalog, fit, scene_link
+from .visual import register
 from .project import montar_projeto
 from .languages import locale, localize
 from .quote import preview
@@ -17,6 +18,8 @@ server = FastMCP("Arbo Arch", instructions=(
         "Use preparar_cotacao for exports with the visitor's chosen moeda_exportacao, even for BRL. "
         "Use compor_ambiente with orcamento_exportacao and moeda_exportacao for an export budget. "
         "Never use a Brazilian Pix price as the international offer. Currency is independent of language. "
+        "When asked to show images, use ver_imagem for one authorized public SKU or model. "
+        "Distinguish reference models, illustrations, representative and actual photos by natureza. "
         "For visual comparisons, show apresentacao.ambiente first, then apresentacao.estudio "
         "for the same SKU. Both are illustrative. Use foto_peca and the listing for real details. "
         "Do not infer dimensions, materials or included accessories from a render. "
@@ -27,6 +30,9 @@ server = FastMCP("Arbo Arch", instructions=(
     "A 'referencia' is an approximation. Recheck the actual SKU before quoting."
 ))
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True)
+
+
+register(server, READ, Catalog.load)
 
 
 @server.tool(annotations=READ)

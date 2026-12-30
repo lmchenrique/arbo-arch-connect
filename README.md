@@ -63,6 +63,10 @@ Experimente pedir ao assistente o seguinte.
 
 O servidor expõe `buscar_pecas`, `consultar_peca`, `buscar_modelos` e `testar_espaco`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
 
+## Indicação por parceiros
+
+O [piloto de afiliados](docs/afiliados.md) simula 10% sobre o valor líquido dos produtos, após descontos e devoluções, sem frete, serviços ou taxas de cartão. Cada venda exige conferência e aprovação manual. A revenda dos arquitetos mantém 5% em canal separado. Os percentuais não se acumulam. O SDK gera links e permite testar a atribuição, sem autorizar pagamentos.
+
 ## Verificação
 
 Rode `python -m unittest discover -s tests -v`. Os testes usam dados fictícios. Os testes do protocolo requerem o extra `mcp`. Para verificar o catálogo publicado, rode as duas consultas da primeira seção e confira o horário dos produtos.

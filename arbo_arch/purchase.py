@@ -34,26 +34,11 @@ def domestic(products, skus):
     }
 
 
-def custom(data, termo="", inicio=0):
-    """Return only the public reference and options, never a made-to-order price."""
-    from unicodedata import normalize
-    def words(text):
-        return normalize("NFKD", text.casefold()).encode("ascii", "ignore").decode().split()
-    if inicio < 0 or len(termo) > 60:
-        raise ValueError("Use o nome do modelo ou seu código.")
-    options = []
-    for row in data["itens"]:
-        code = row["id"]
-        if not (code.isascii() and code.isalnum() and row["url"] == BASE + "/sob-medida#" + code):
-            raise ValueError("Referência inválida. Consulte a equipe.")
-        keys = words(" ".join(str(row.get(k) or "") for k in ("id", "nome", "descricao")))
-        if not all(w in keys for w in words(termo)):
-            continue
-        options.append({k: row[k] for k in ("id", "nome", "descricao", "url", "medida_referencia", "opcoes") if k in row})
-    return {"referencias": options[inicio:inicio+10], "total": len(options),
-            "proximo_inicio": inicio+10 if len(options)>inicio+10 else None, "preco_brl": None, "url": BASE + "/sob-medida",
-            "arbo_arch": BASE + "/3D", "fonte": BASE + "/catalogo-ia/sob-medida.json",
-            "levantar": ["uso e lugares", "medidas em cm e espaço livre", "espécie", "borda",
-                         "espessura", "acabamento", "tampo ou móvel completo", "base e fixação", "acesso e montagem"],
-            "condicao": "Referências de encomenda. Pergunte só o que faltar. A fábrica confirma viabilidade, "
-                        "preço e prazo. Não atribua o preço de uma peça de estoque a uma encomenda."}
+def custom(data, termo="", inicio=0, idioma=None, read_localized=None):
+    """Search workshop designs. Without a loader the offline API uses the national snapshot."""
+    from .made_to_order import language, lookup
+    lang = language(termo, idioma) if read_localized or idioma else "pt-BR"
+    if lang != "pt-BR" and read_localized is None:
+        raise ValueError("Forneça o índice traduzido ou consulte o catálogo em português.")
+    translated = read_localized(lang) if lang != "pt-BR" else None
+    return lookup(data, termo, inicio, lang, translated)

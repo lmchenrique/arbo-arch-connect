@@ -240,3 +240,19 @@ Desde a versão 0.15.0, mantenha a característica da peça em `texto`. Use os c
 - Se uma busca de Curva ou Cascata voltar vazia, ofereça a consulta sob medida. Um código de modelo 3D associado serve para simulação. Confirme a forma da peça pelo cadastro da própria oferta.
 
 Preserve as restrições em todas as sugestões. Se o pedido citar características incompatíveis, pergunte qual delas é indispensável. Se o cliente aceitar uma alternativa, refaça a busca só com a mudança combinada.
+
+## Buscar uma encomenda no idioma do projeto
+
+Na versão 0.16.0, use `consultar_sob_medida` com o idioma da pessoa e um nome curto, a família completa ou o código do modelo. Por exemplo, para mostrar as mesas Curva em japonês, consulte
+
+```json
+{"termo":"ダイニングテーブル Curva","idioma":"ja","inicio":0}
+```
+
+A ferramenta devolve até dez referências. Para continuar, passe o valor de `proximo_inicio` no campo `inicio` com a mesma busca e o mesmo idioma. Quando esse valor for nulo, a lista terminou. Só omita o termo se quiser percorrer o catálogo. Um termo sem letras ou números não lista tudo. Sem `idioma`, a ferramenta tenta reconhecer o idioma pelo vocabulário do catálogo e pela escrita japonesa ou cirílica. Para códigos ou nomes ambíguos, informe o idioma explicitamente.
+
+Em cada referência, mantenha o fragmento da `url_localizada`, como [#S005](https://www.arboreal.com.br/internacional/ja/made-to-order/#S005). A `url` é a referência brasileira. Use `nome_localizado` com o cliente e guarde o código e o nome original para a equipe. Para português, use `nome` e `url`. Uma busca sem resultado traz famílias para uma nova consulta. Não corte restrições sem perguntar.
+
+Apresente `foto_referencia` quando disponível. Identifique a capa ilustrativa quando `capa_simulacao` for verdadeira. Os blocos de `modelos_3d_aproximados` servem para estudo. As medidas podem ser um limite da fábrica ou um exemplo de peça já produzida. Peça confirmação sobre medidas, base, madeira e acabamento. Não use o código da encomenda como SKU nem calcule seu preço pelo de outra peça.
+
+A pessoa escolhe se deseja compartilhar o pedido. Evite nomes de clientes, endereço e telefone na ferramenta e no link. Se o conector ainda não aceitar `idioma`, consulte os índices em `encomenda_internacional.catalogos` no [guia público](https://www.arboreal.com.br/catalogo-ia/guia.json).

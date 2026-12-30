@@ -19,6 +19,12 @@ class FeedError(ValueError):
 
 def _read(feed):
     aux = {"custom": "/catalogo-ia/sob-medida.json", "export": "/catalogo-ia/exportacao.json"}
+    if feed.startswith("custom:"):
+        from .languages import LEX
+        code = feed.split(":", 1)[1]
+        if code not in LEX or code == "pt-BR":
+            raise ValueError("Idioma inválido para encomendas.")
+        aux[feed] = "/catalogo-ia/colecoes/made-to-order-" + code.lower() + ".json"
     req = Request(BASE + (aux[feed] if feed in aux else FEEDS[feed]), headers={
         "Accept": "application/json",
         "User-Agent": "ArboArchConnect/0.4 (+https://github.com/lmchenrique/arbo-arch-connect)"

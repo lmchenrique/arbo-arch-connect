@@ -26,7 +26,10 @@ def _piece(item, lang):
     weight = _measure(item.get("peso_kg"))
     state = "ausente" if not weight else ("informado" if item.get("peso_estimado") is False else "estimado_ou_a_confirmar")
     flags = []
-    if not all((dims["comprimento"], dims["largura"], side)):
+    disputed = bool(item.get("revisao_dimensional") or item.get("pendencia_medidas"))
+    if disputed:
+        flags.append("medidas_em_revisao")
+    if disputed or not all((dims["comprimento"], dims["largura"], side)):
         flags.append("conferir_medidas_da_peca")
     if state != "informado":
         flags.append("conferir_peso_da_peca")
@@ -36,7 +39,9 @@ def _piece(item, lang):
         flags.append("lado_do_produto_acima_de_243_cm")
     localized = localize(item, lang)
     return {
-        "medidas_peca_cm": dims,
+        # A large side still warrants a shipping check, but disputed figures
+        # cannot be used as a layout, packing list or carrier rate input.
+        "medidas_peca_cm": dict.fromkeys(dims) if disputed else dims,
         "peso_peca_kg": weight,
         "origem_peso": state,
         "conferencias_logistica": flags,
@@ -70,14 +75,18 @@ def preview(products, skus, idioma, *, mcp=False):
         rows.append({"sku": sku, "url": url, "preco_brl": price, "disponibilidade": "em_estoque",
                      **_piece(item, lang),
                      **{k: item[k] for k in ("inclui_base",) if k in item},
-                     **({"espessura_cm": _measure(item["espessura_cm"])} if "espessura_cm" in item else {})})
+                     **({"espessura_cm": _measure(item["espessura_cm"])} if "espessura_cm" in item
+                        and not item.get("revisao_dimensional") and not item.get("pendencia_medidas") else {})})
     return {"fonte": BASE + FEEDS["products"], "gerado_em": products.timestamp,
             "idioma": lang, "itens": rows, "subtotal_brl": float(total),
+            "url_projeto": base + "#quote=" + ",".join(r["sku"] for r in rows),
             "url_previa": base + "#quote=" + ",".join(r["sku"] for r in rows) + ("&via=mcp" if mcp else ""),
             "exportacao": {
                 "situacao": "aguarda_cotacao",
                 "frete_incluido": False,
                 "prazo_confirmado": False,
+                "conferir_medidas": [r["sku"] for r in rows
+                                      if "conferir_medidas_da_peca" in r["conferencias_logistica"]],
                 "verificar_carga_especial": [r["sku"] for r in rows if any(
                     v.startswith(("peso_do_produto_", "lado_do_produto_")) for v in r["conferencias_logistica"])],
                 "destino_na_previa": ["pais", "cidade", "codigo_postal"],

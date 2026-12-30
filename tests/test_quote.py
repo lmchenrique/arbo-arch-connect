@@ -42,6 +42,23 @@ class Quote(unittest.TestCase):
             feed=Catalog(dict(FEED, itens=[item("A"),item("B",**opts)]))
             self.assertRaises(ValueError, preview,feed,["A","B"],"en")
 
+    def test_disputed_measurements_do_not_reach_export_sizing(self):
+        feed = Catalog(dict(FEED, itens=[
+            item("Q1", revisao_dimensional="internal", espessura_cm=5, peso_kg=70),
+            item("Q2", pendencia_medidas="internal", peso_kg=40),
+            item("Q3", peso_kg=40),
+        ]))
+        for lang in LEX:
+            result = preview(feed, ["Q1", "Q2", "Q3"], lang, mcp=True)
+            self.assertEqual(result["url_projeto"] + "&via=mcp", result["url_previa"])
+            self.assertEqual(result["exportacao"]["conferir_medidas"], ["Q1", "Q2"])
+            self.assertEqual(result["exportacao"]["verificar_carga_especial"], ["Q1"])
+            for row in result["itens"][:2]:
+                self.assertNotIn("espessura_cm", row)
+                self.assertTrue(all(v is None for v in row["medidas_peca_cm"].values()))
+                self.assertIn("medidas_em_revisao", row["conferencias_logistica"])
+                self.assertNotIn("internal", str(row))
+
     def test_limits(self):
         for bad in ([],["DEMO1","demo1"],["A","B"],[1],["a?b"],["../DEMO1"],["x"]*11):
             self.assertRaises(ValueError, preview,self.feed,bad,"pt")

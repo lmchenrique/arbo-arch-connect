@@ -2,8 +2,8 @@
 import json
 import math
 import re
-from .languages import localize, parse
-from .redondas import ONLY_CONFIRMED, publish, round_table, theoretical_diameter
+from .languages import localize, parse, seats_match
+from .redondas import ONLY_CONFIRMED, publish, theoretical_diameter
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from urllib.error import URLError
@@ -135,16 +135,8 @@ class Catalog:
                 state = item.get("disponibilidade")
                 if state not in ("em_estoque", "sob_consulta") or (stock_only and state != "em_estoque"):
                     continue
-            if lugares_min is not None:
-                estimates = round_table(item) if 'mesa_redonda' in item else item.get('lugares_estimados')
-                if (item.get('categoria') != 'Mesa de Jantar' or item.get('disponibilidade') != 'em_estoque'
-                        or item.get('inclui_base') is False or item.get('revisao_dimensional')
-                        or item.get('pendencia_medidas') or not isinstance(estimates, dict)
-                        or estimates.get('estimativa') is not True):
-                    continue
-                seats = estimates.get('com_bracos' if com_bracos else 'sem_bracos')
-                if type(seats) is not int or seats < lugares_min:
-                    continue
+            if lugares_min is not None and not seats_match(item, lugares_min, com_bracos):
+                continue
             if (max_length_cm is not None or max_width_cm is not None) and (
                     item.get("revisao_dimensional") or item.get("pendencia_medidas")):
                 continue
@@ -158,6 +150,8 @@ class Catalog:
         result = {"fonte": BASE + FEEDS[self.feed], "gerado_em": self.timestamp,
                   "total": len(found),
                   "itens": [localize(publish(item), query.lang) for item in found[offset:offset + limit]]}
+        if query.avisos and self.feed == "products":
+            result["avisos_ficha"] = list(query.avisos)
         if query.redonda and self.feed == "products":
             result["aviso_redondas"] = ONLY_CONFIRMED
             # Based on the total, not on an empty page. Seats are only estimated for dining tables.

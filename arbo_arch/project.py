@@ -60,6 +60,7 @@ def brief(item):
         "medidas_referencia_cm",
     )
     extra = (
+        "caracteristica",
         "url_localizada",
         "modelo_url_localizada",
         "idioma_modelo",
@@ -138,6 +139,7 @@ def select(products, text, length, width, gap, budget, limit=3, idioma=None):
         ),
         "total": len(choices),
         "itens": [x[3] for x in choices[:limit]],
+        **({"avisos_ficha": list(query.avisos)} if query.avisos else {}),
         **({"aviso_redondas": ONLY_CONFIRMED} if query.redonda else {}),
     }
 

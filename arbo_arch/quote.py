@@ -4,7 +4,44 @@ import re
 from decimal import Decimal
 
 from .catalog import BASE, FEEDS
-from .languages import locale
+from .languages import locale, localize
+
+
+def _measure(value):
+    return value if type(value) in (int, float) and 0 < value < 1e6 else None
+
+
+def _piece(item, lang):
+    """Unpacked dimensions are for intake only, never a carrier rate request."""
+    source = item.get("medidas_cm") or {}
+    profile = item.get("perfil_largura_cm") or {}
+    if not isinstance(source, dict) or not isinstance(profile, dict):
+        raise ValueError("Confira a ficha da peça.")
+    dims = {key: _measure(source.get(key)) for key in ("comprimento", "largura", "altura")}
+    dims["largura"] = max(filter(None, (dims["largura"], _measure(profile.get("maior")))), default=None)
+    top = item.get("inclui_base") is False
+    if top:
+        dims["altura"] = None
+    side = _measure(item.get("espessura_cm")) if top else dims["altura"]
+    weight = _measure(item.get("peso_kg"))
+    state = "ausente" if not weight else ("informado" if item.get("peso_estimado") is False else "estimado_ou_a_confirmar")
+    flags = []
+    if not all((dims["comprimento"], dims["largura"], side)):
+        flags.append("conferir_medidas_da_peca")
+    if state != "informado":
+        flags.append("conferir_peso_da_peca")
+    if weight and weight > 68:
+        flags.append("peso_do_produto_acima_de_68_kg")
+    if any(v and v > 243 for v in (dims["comprimento"], dims["largura"], side)):
+        flags.append("lado_do_produto_acima_de_243_cm")
+    localized = localize(item, lang)
+    return {
+        "medidas_peca_cm": dims,
+        "peso_peca_kg": weight,
+        "origem_peso": state,
+        "conferencias_logistica": flags,
+        **{k: localized[k] for k in ("modelo_url_localizada", "idioma_modelo") if k in localized},
+    }
 
 
 def preview(products, skus, idioma):
@@ -31,9 +68,25 @@ def preview(products, skus, idioma):
             raise ValueError("Confirme o preço com a equipe.")
         total += value
         rows.append({"sku": sku, "url": url, "preco_brl": price, "disponibilidade": "em_estoque",
-                     **{k: item[k] for k in ("inclui_base", "espessura_cm") if k in item}})
+                     **_piece(item, lang),
+                     **{k: item[k] for k in ("inclui_base",) if k in item},
+                     **({"espessura_cm": _measure(item["espessura_cm"])} if "espessura_cm" in item else {})})
     return {"fonte": BASE + FEEDS["products"], "gerado_em": products.timestamp,
             "idioma": lang, "itens": rows, "subtotal_brl": float(total),
             "url_previa": base + "#quote=" + ",".join(r["sku"] for r in rows),
+            "exportacao": {
+                "situacao": "aguarda_cotacao",
+                "frete_incluido": False,
+                "prazo_confirmado": False,
+                "verificar_carga_especial": [r["sku"] for r in rows if any(
+                    v.startswith(("peso_do_produto_", "lado_do_produto_")) for v in r["conferencias_logistica"])],
+                "destino_na_previa": ["pais", "cidade", "codigo_postal"],
+                "confirmar_com_logistica": ["quantidade_de_volumes", "medidas_externas_por_volume",
+                    "peso_bruto_por_volume", "embalagem", "origem_da_madeira", "restricoes_no_destino",
+                    "descarga", "acesso_ao_imovel", "frete", "impostos", "prazo"],
+                "aviso": "O peso e as medidas são da peça sem embalagem. Os sinais de carga especial "
+                         "são critérios de triagem interna, não limites da transportadora. "
+                         "Sem confirmação de serviço, entrega interna ou trânsito em sete dias."
+            },
             "condicao": "Referência Pix no Brasil. Embalagem, frete, impostos e prazo a confirmar. "
                         "Sem reserva ou envio. Abra a prévia para conferir as peças e informar o destino."}

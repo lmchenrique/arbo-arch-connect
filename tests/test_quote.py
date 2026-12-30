@@ -36,3 +36,34 @@ class Quote(unittest.TestCase):
         for bad in ([],["DEMO1","demo1"],["A","B"],[1],["a?b"],["../DEMO1"],["x"]*11):
             self.assertRaises(ValueError, preview,self.feed,bad,"pt")
         self.assertRaises(ValueError, preview,self.feed,["DEMO1"],"xx")
+
+    def test_shipping_intake(self):
+        feed = Catalog(dict(FEED, itens=[
+            item("A", peso_kg=68, peso_estimado=False),
+            item("B", peso_kg=68.01, peso_estimado=True),
+            item("C", medidas_cm={"comprimento": 243.1, "largura": 50}, peso_kg=True),
+            item("D", perfil_largura_cm={"maior": 110}, inclui_base=False, espessura_cm=5),
+        ]))
+        r = preview(feed, ["A", "B", "C", "D"], "ja")
+        a, b, c, d = r["itens"]
+        self.assertEqual(r["exportacao"]["verificar_carga_especial"], ["B", "C"])
+        self.assertEqual(a["conferencias_logistica"], [])
+        self.assertIn("conferir_peso_da_peca", b["conferencias_logistica"])
+        self.assertIsNone(c["peso_peca_kg"])
+        self.assertIn("conferir_medidas_da_peca", c["conferencias_logistica"])
+        self.assertIsNone(d["medidas_peca_cm"]["altura"])
+        self.assertEqual(d["medidas_peca_cm"]["largura"], 110)
+        self.assertNotIn("conferir_medidas_da_peca", d["conferencias_logistica"])
+        self.assertFalse(r["exportacao"]["frete_incluido"])
+        self.assertFalse(r["exportacao"]["prazo_confirmado"])
+        self.assertEqual(r["subtotal_brl"], 4000)
+
+    def test_quote_omits_private_and_untrusted_fields(self):
+        row = item("A", destinatario="PRIVATE", preco_fedex=234,
+                   peso_kg=float("inf"), modelo_url="https://example.org/",
+                   medidas_cm={"comprimento": False, "largura": -2, "extra": "PRIVATE"})
+        result = preview(Catalog(dict(FEED, itens=[row])), ["A"], "en")
+        self.assertNotIn("PRIVATE", str(result))
+        self.assertNotIn("preco_fedex", str(result))
+        self.assertNotIn("modelo_url_localizada", result["itens"][0])
+        self.assertIsNone(result["itens"][0]["peso_peca_kg"])

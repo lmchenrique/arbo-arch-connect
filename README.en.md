@@ -1,5 +1,7 @@
 # Arbo Arch Connect
 
+[Remote MCP endpoint](docs/mcp.md) · [Example room query](examples/remote.py)
+
 [Português](README.md) · [Attribution sandbox](docs/afiliados.md) · [3D workflows](docs/modelos.md)
 
 Use this read-only Python client to look up Brazilian furniture by SKU, compare its footprint with an available floor area, and link a real product to a reusable reference model. A model can outlive a one-off piece.

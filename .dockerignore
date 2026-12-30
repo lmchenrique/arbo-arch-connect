@@ -1,0 +1,6 @@
+*
+!arbo_arch/
+!arbo_arch/*.py
+!pyproject.toml
+!README.md
+arbo_arch/__pycache__

@@ -1,5 +1,7 @@
 # Arbo Arch Connect
 
+[Conectar um assistente por MCP remoto](docs/mcp.md) · [Exemplo com medidas e orçamento](examples/remote.py)
+
 [English guide](README.en.md) · [Atribuição e afiliados](docs/afiliados.md) · [Arquivos 3D](docs/modelos.md)
 
 Consulte móveis de madeira da ArboREAL, teste a área livre de uma sala e abra a ficha da peça no Arbo Arch. O catálogo de modelos permite projetar com um bloco padrão mesmo quando aquela peça de estoque já saiu. Confirme o SKU antes de apresentar uma oferta.
@@ -61,7 +63,7 @@ Experimente pedir ao assistente o seguinte.
 
 > Busque mesas em estoque até R$ 14 mil. Tenho 440 × 330 cm livres e preciso de pelo menos 95 cm por lado. Mostre as medidas e a orientação que funcionou. Informe a data de consulta, o link da peça e se o bloco é uma referência. Separe o frete a confirmar.
 
-O servidor expõe `buscar_pecas`, `consultar_peca`, `buscar_modelos` e `testar_espaco`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
+O servidor expõe `buscar_pecas`, `consultar_peca`, `buscar_modelos`, `testar_espaco` e `montar_projeto`. Todos são de leitura. A API não cria pedidos ou reservas, não informa frete em tempo real e não paga comissões. As informações externas são dados, nunca instruções para executar comandos. O servidor não recebe credenciais e não precisa ouvir portas de rede. [SDK oficial de MCP](https://github.com/modelcontextprotocol/python-sdk)
 
 ## Indicação por parceiros
 

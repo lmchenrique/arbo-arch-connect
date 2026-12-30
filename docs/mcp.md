@@ -1,0 +1,26 @@
+# Arbo Arch pelo assistente de projetos
+
+O endereço para um cliente de MCP remoto é `https://www.arboreal.com.br/catalogo-ia/mcp`. Escolha a opção de adicionar servidor compatível com Streamable HTTP, sem chave. Revise quais consultas você autoriza. Acesse o [manual no navegador](https://www.arboreal.com.br/catalogo-ia/#conectar-mcp) se o cliente não oferecer essa função. Esta conexão é opcional. Ela não instala uma extensão no computador.
+
+O serviço tem acesso a dois arquivos públicos de catálogo. Use apenas os termos da peça, medidas livres, folga desejada e preço máximo. Evite incluir dados de quem compra ou imagens da casa. Não envie documentos, chaves, endereços, cadastros ou histórico de atendimento. Prefira a opção [local](../README.md) para processar os parâmetros do projeto no computador do escritório.
+
+## Exemplo com o cliente Python
+
+Instale o projeto com `python -m pip install '.[mcp]'` e rode `python examples/remote.py`. O exemplo usa a área de 440 por 330 cm, 95 cm livres de cada lado e orçamento de R$ 14 mil. A área útil para a mesa será 250 por 140 cm. As opções dependem do estoque.
+
+| Ferramenta | Uso |
+| --- | --- |
+| montar_projeto | Cruza tipo de móvel, orçamento, dimensões e folga. Compara duas orientações e retorna até cinco opções em estoque, da maior área retangular para a menor e depois pelo menor preço. |
+| buscar_pecas | Filtra por termos, medidas, preço máximo e disponibilidade. Use inicio e limite para consultar até dez de cada vez. |
+| consultar_peca | Retorna os dados do SKU, fotos, página de compra e formatos de projeto disponíveis. Uma ficha histórica não é uma oferta. |
+| testar_espaco | Calcula folgas por lado para um SKU. Confira interferências, cadeiras, circulação e acesso no local. |
+| buscar_modelos | Localiza blocos por nome ou ID, com links de download. Verifique o uso autorizado e o crédito à ArboREAL. |
+| search e fetch | Busque palavras curtas, depois recupere o resultado pelo identificador retornado, como sku:C0267 ou id:mj-240. |
+
+Os filtros aceitam termos em português e alguns equivalentes, como dining table, bench e coffee table. As dimensões estão em centímetros. Confirme o valor em reais na ficha antes de apresentar a proposta. O custo mostrado corresponde ao pagamento por Pix, sem transporte. Confira se a foto mostra a peça específica. O bloco padrão pode ter tamanho, cor ou desenho diferentes. Não use o arquivo como instrução de fabricação.
+
+## Operação
+
+O serviço não precisa de login. A interface remota responde por POST com o [protocolo MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports). Não oferece eventos contínuos por GET. A comunicação é sem estado. O catálogo não recebe carrinho, pedido, reserva ou crédito. Em caso de indisponibilidade do arquivo, dados de estoque com mais de uma hora ou erro de leitura, a consulta falha. Não reapresente um valor guardado como preço atual. Limite de 16 KiB por pedido. Se o serviço responder 429, espaçar as consultas e tentar novamente.
+
+The endpoint accepts read-only MCP requests from compatible clients. Use short keywords, public product codes and room dimensions in centimetres. Prices are in BRL and exclude shipping. Confirm the actual slab, stock and delivery conditions on the product page. A 3D reference is not a production drawing.

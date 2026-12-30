@@ -15,7 +15,7 @@ class TestMCP(unittest.IsolatedAsyncioTestCase):
                 await session.initialize()
                 tools = (await session.list_tools()).tools
                 self.assertEqual({t.name for t in tools},
-                                 {"buscar_pecas", "consultar_peca", "buscar_modelos", "testar_espaco"})
+                                 {"buscar_pecas", "consultar_peca", "buscar_modelos", "testar_espaco", "montar_projeto"})
                 self.assertTrue(all(t.annotations.readOnlyHint for t in tools))
 
     async def test_query(self):

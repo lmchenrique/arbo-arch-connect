@@ -47,6 +47,8 @@ def fit(item, room_length_cm, room_width_cm, clearance_cm):
     """Test a rectangular, centred footprint in both orientations, with an explicit gap."""
     if not all(_positive(n) for n in (room_length_cm, room_width_cm, clearance_cm)):
         raise ValueError("Forneça medidas e folgas positivas em cm.")
+    if item.get("revisao_dimensional") or item.get("pendencia_medidas"):
+        return {"cabe": None, "aviso": "Medidas em revisão. Consulte a fábrica antes de avaliar o encaixe."}
     size = item.get("medidas_cm") or {}
     length, width = size.get("comprimento"), size.get("largura")
     warning = ("Estimativa pelo retângulo externo. Confirmar cadeiras, portas, pilares, "
@@ -106,6 +108,9 @@ class Catalog:
                 state = item.get("disponibilidade")
                 if state not in ("em_estoque", "sob_consulta") or (stock_only and state != "em_estoque"):
                     continue
+            if (max_length_cm is not None or max_width_cm is not None) and (
+                    item.get("revisao_dimensional") or item.get("pendencia_medidas")):
+                continue
             measured = item.get("medidas_cm") or {}
             criteria = ((max_brl, item.get("preco_brl")), (max_length_cm, measured.get("comprimento")),
                         (max_width_cm, measured.get("largura")))

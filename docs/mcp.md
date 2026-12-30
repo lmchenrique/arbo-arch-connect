@@ -8,6 +8,8 @@ O serviço tem acesso a dois arquivos públicos de catálogo. Use apenas os term
 
 “Para esta mesa, preciso da planta em CAD para conferir as passagens e do volume 3D para o projeto. Mostre o que muda entre o desenho e a peça que está à venda.”
 
+Na versão 0.5.4, procure `projecao_2d.dxf` na ficha do SKU. O retângulo em milímetros usa o comprimento e a maior largura informada da peça. A camada LIMITE_2D contém a polilinha e NOTAS identifica a peça. Reserve as folgas separadamente. A projeção não reproduz a borda e não serve para fabricação. Se aparecer `revisao_dimensional` ou `pendencia_medidas`, a consulta direta continua disponível e o serviço deixa de sugerir encaixe.
+
 Consulte `consultar_peca` para conferir o SKU e o campo `modelo_id`. Use `arquivos.dwg` para as três vistas, `arquivos.dwg_3d` para o volume sem textura e `arquivos.dxf` para a alternativa em 2D. Em `montar_projeto`, os vínculos ficam em `arquivos_referencia`. Se o projeto parte de um padrão sem SKU, use `buscar_modelos`. Compare `medidas_referencia_cm` com `medidas_cm`. A partir da versão 0.5.3, o resumo do projeto também preserva as unidades de cada arquivo em `unidades_arquivos` e a espessura do modelo em `espessura_referencia_cm`, quando disponíveis. Confira `espessura_cm` na peça. Os DWG da coleção usam milímetros. Não preencha dados desconhecidos com valores da referência.
 
 ## Exemplo com o cliente Python

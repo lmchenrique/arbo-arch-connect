@@ -37,6 +37,8 @@ def brief(item):
     )
     extra = (
         "url_localizada",
+        "modelo_url_localizada",
+        "idioma_modelo",
         "idioma_consulta",
         "idioma_ficha",
         "tipo_localizado",

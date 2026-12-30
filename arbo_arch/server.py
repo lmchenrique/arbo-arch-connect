@@ -54,7 +54,7 @@ def compor_ambiente(
     Uses the larger of stock and block in each axis. One shared aisle. No obstacles or door simulation.
     combinado prefers matching wood and finish, organico organic features, retas straight edges, economia lower total.
     Use idioma for the visitor's language (pt-BR, en, es, de, de-AT, de-CH, fr, ru, nl, da, ja).
-    Use previa for the localized plan and url_localizada for each product. Links include room dimensions.
+    Use previa for the localized plan and url_localizada for each product. Use modelo_url_localizada for the design files. Links include room dimensions.
     Prices are Brazilian Pix references. Quote exports separately. Never send personal information."""
     return compose(Catalog.load(), Catalog.load("models"), ambiente, largura_cm, profundidade_cm,
                    folga_cm, orcamento_brl, reserva_cadeiras_cm, estilo, idioma, limite)

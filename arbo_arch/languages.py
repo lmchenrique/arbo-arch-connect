@@ -195,7 +195,24 @@ def parse(text, idioma=None):
 
 def localize(item, lang):
     """Do not synthesise URLs for SKUs without a published localized page."""
-    if not lang or not item or not item.get("sku"):
+    if not lang or not item:
+        return item
+    stock = bool(item.get("sku"))
+    ref = item.get("modelo_id" if stock else "id")
+    original = item.get("modelo_url" if stock else "url")
+    pages = item.get("modelos_por_idioma" if stock else "paginas_por_idioma")
+    if (isinstance(ref, str) and re.fullmatch(r"[a-z0-9-]{1,100}", ref)
+            and original == BASE + "/modelos/" + ref + "/"
+            and (not stock or item.get("tipo_vinculo") == "referencia")):
+        for code in dict.fromkeys([lang, lang.split("-")[0], "pt-BR"]):
+            if code not in LEX:
+                continue
+            prefix = "" if code == "pt-BR" else code.lower() + "/"
+            page = BASE + "/modelos/" + prefix + ref + "/"
+            if code == "pt-BR" or (isinstance(pages, dict) and pages.get(code) == page):
+                item = dict(item, idioma_modelo=code, modelo_url_localizada=page)
+                break
+    if not stock:
         return item
     sku = item["sku"]
     urls = item.get("fichas_por_idioma") or {}

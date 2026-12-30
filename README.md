@@ -90,3 +90,5 @@ Para continuar uma conversa existente sem instalar a skill, abra a ficha da peç
 ## Duas peças para o mesmo ambiente
 
 O [estudo interativo](https://www.arboreal.com.br/modelos/composicao/) combina duas peças de estoque, confere as medidas e soma os preços. No MCP use [compor_ambiente](docs/mcp.md#compor-com-duas-peças). Os exemplos incluem sala de jantar, sala de estar e hall. Cada resultado traz um link de planta e vista 3D e distingue as medidas do modelo das medidas de cada peça à venda.
+
+Passe `idioma` na busca de produtos ou modelos. Confira `idioma_modelo` antes de enviar `modelo_url_localizada` ao arquiteto. Esse endereço leva aos arquivos de estudo. A compra usa a ficha do SKU em `url_localizada`.

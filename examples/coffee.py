@@ -3,9 +3,9 @@ from argparse import ArgumentParser
 import json
 import math
 
-from arbo_arch import Catalog, scene_link
+from arbo_arch import Catalog
 from arbo_arch.catalog import BASE, _positive, _read
-from arbo_arch.export_search import get_export
+from arbo_arch.export_search import get_export, with_sofa
 from arbo_arch.coffee import footprint, place
 from arbo_arch.export_prices import ExportPrices
 from examples.cad import fetch
@@ -44,7 +44,8 @@ def choose(products, prices, guide, *, span, depth, sofa_gap, aisle, currency, b
                                opposite_clear_cm=layout["passagem_oposta_real_cm"],
                                price=row["preco"], currency=row["moeda"], listing=row["url"],
                                preview=row["url_previa"], photo=row.get("foto_peca"),
-                               scene=scene_link(sku), reference_model=row.get("modelo_url_localizada"),
+                               scene=with_sofa(row, span, depth, sofa_gap, aisle),
+                               reference_model=row.get("modelo_url_localizada"),
                                link_type=row.get("tipo_vinculo")))
     result.sort(key=lambda row: (-products.get(row["sku"])["medidas_cm"]["comprimento"], row["sku"]))
     return dict(as_of=products.timestamp, guide=GUIDE, count=len(result), options=result,

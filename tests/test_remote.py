@@ -36,7 +36,7 @@ class Remote(unittest.IsolatedAsyncioTestCase):
 
     async def test_tools(self):
         ts = await self.r.server.list_tools()
-        self.assertEqual(len(ts), 7)
+        self.assertEqual(len(ts), 8)
         self.assertTrue(
             all(
                 t.annotations.readOnlyHint and not t.annotations.destructiveHint

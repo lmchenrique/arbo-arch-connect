@@ -15,6 +15,7 @@ from mcp.types import ToolAnnotations
 from .catalog import BASE, FEEDS, MAX_BYTES, Catalog, FeedError, fit
 from .project import ProjectLimit, brief, select
 from .languages import locale, localize
+from .quote import preview
 
 ROOT = Path("/catalogue")
 HOST = "www.arboreal.com.br"
@@ -111,6 +112,16 @@ def consultar_peca(sku: str, idioma: str | None = None) -> dict[str, object]:
         "moeda": "BRL",
         "item": localize(c.get(code(sku)), locale(idioma)),
     }
+
+
+@server.tool(annotations=READ)
+def preparar_cotacao(
+    skus: Annotated[list[str], Field(min_length=1, max_length=10)], idioma: str = "pt-BR"
+) -> dict[str, object]:
+    """Preview an export quote for distinct in-stock SKUs explicitly selected by the visitor.
+    Pass only public codes and language. Show url_previa to the visitor. No reservation, shipping rate or message.
+    """
+    return preview(snapshot(), skus, idioma)
 
 
 @server.tool(annotations=READ)

@@ -174,6 +174,8 @@ Confira a mesma seleção em [Dining tables](https://www.arboreal.com.br/interna
 
 Com o conector autorizado, a pessoa pode pedir “Mostre a mesa que escolhi no ambiente, em estúdio e na fábrica. Depois, abra o modelo de referência no Arbo Arch”. O cliente faz uma consulta por vista. Peça autorização antes de usar fotos do imóvel em qualquer serviço externo. O conector não aceita fotos enviadas pelo usuário.
 
+Para testar o acabamento no Blender, consulte `buscar_modelos` e escolha `estudo_pequia.blend` ou `estudo_pequia.glb`. A unidade é o metro. Com o mesmo `modelo_id`, peça `ver_imagem` com `vista="estudio"` para ver a prévia desse estudo. A vista `ambiente` mostra a composição ilustrativa e pode ter veios diferentes. Para comparar com uma peça em estoque, use o SKU e a vista `fabrica`. Confira o campo `natureza` antes de apresentar a foto como registro da unidade.
+
 | Parâmetro de `ver_imagem` | Uso |
 | --- | --- |
 | `sku` ou `modelo_id` | Escolha apenas um código retornado pelo catálogo. |

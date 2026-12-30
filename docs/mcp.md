@@ -256,3 +256,17 @@ Em cada referência, mantenha o fragmento da `url_localizada`, como [#S005](http
 Apresente `foto_referencia` quando disponível. Identifique a capa ilustrativa quando `capa_simulacao` for verdadeira. Os blocos de `modelos_3d_aproximados` servem para estudo. As medidas podem ser um limite da fábrica ou um exemplo de peça já produzida. Peça confirmação sobre medidas, base, madeira e acabamento. Não use o código da encomenda como SKU nem calcule seu preço pelo de outra peça.
 
 A pessoa escolhe se deseja compartilhar o pedido. Evite nomes de clientes, endereço e telefone na ferramenta e no link. Se o conector ainda não aceitar `idioma`, consulte os índices em `encomenda_internacional.catalogos` no [guia público](https://www.arboreal.com.br/catalogo-ia/guia.json).
+
+## Mesa de centro diante de um sofá
+
+Com a versão 0.17.0, use `buscar_pecas` com as quatro medidas dadas pelo cliente. O exemplo pede alternativas para a Suíça com preço individual de até CHF 1.200.
+
+```json
+{"texto":"Couchtisch","idioma":"de-CH","moeda_exportacao":"CHF","preco_max_exportacao":1200,"limite":2,"espaco_sofa":{"trecho_livre_cm":63,"profundidade_total_cm":275,"vao_sofa_cm":35,"passagem_oposta_cm":80}}
+```
+
+Os 63 cm são paralelos ao sofá, já sem passagens laterais. Dos 275 cm à frente do sofá, reserve 35 cm junto ao assento e no mínimo 80 cm do lado oposto. Sobram 160 cm de profundidade útil. Com a mesa de 160 × 63 cm girada, a passagem fica no limite e não sobra espaço nas laterais. Confirme no local o contorno, as portas e o alcance.
+
+O filtro avalia cada peça em estoque separadamente, pela largura máxima confirmada. Primeiro tenta o comprimento paralelo ao sofá, depois o giro de 90°. O total considera as duas posições sem contar duas vezes. A lista começa pelas mesas mais compridas. Cada opção contém `encaixe_sofa` com o giro, as dimensões nos eixos do ambiente, a sobra lateral total e a passagem real estimada, além do link `arbo_arch`. O bloco 3D pode ser aproximado.
+
+Sem folgas informadas, pergunte. Aceite zero se for explícito. Os limites de tamanho da peça são filtros adicionais sobre as medidas originais. Para preço Pix no Brasil, omita a moeda de exportação e use `preco_max_brl` se houver teto. Confirme entrega separadamente. Para fazer a conta sem enviar as medidas do cômodo, use o [exemplo local](../examples/coffee.py).

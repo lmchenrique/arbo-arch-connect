@@ -69,3 +69,7 @@ In `preparar_cotacao`, use `exportacao` to review delivery requirements separate
 Use the [customer page](https://www.arboreal.com.br/catalogo-ia/orcamento/) to prepare editable text for an existing chat. The page is in Portuguese. The [optional skill](skills/arboreal-projetos/SKILL.md) instructs the assistant to respond in the visitor’s language. The MCP connection is separate and read-only.
 
 For a domestic purchase, use `preparar_orcamento` with one to ten stock codes the visitor explicitly selected together. Keep the entire `url_previa` and the `arbo_arch` link of each piece. Do not combine alternatives. The Pix subtotal excludes freight and assembly. For custom furniture, `consultar_sob_medida` returns options without prices. See the [Python example](examples/buyer.py). Do not pass contact details or addresses.
+
+## Showroom and workshop visits
+
+Use `preparar_visita(destino="loja")` for the Vila Leopoldina showroom in São Paulo or `preparar_visita(destino="fabrica")` for the Indaiatuba workshop, which requires an appointment. The optional `skus` list accepts up to ten distinct public stock codes. Keep the entire fragment of `url_visita`. The [visit page](https://www.arboreal.com.br/loja-conceito) checks the selection again. Visitors decide whether to message the team. No appointment, reservation or on-site availability is implied.

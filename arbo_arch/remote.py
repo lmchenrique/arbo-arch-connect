@@ -14,6 +14,7 @@ from mcp.types import ToolAnnotations
 
 from .catalog import BASE, FEEDS, MAX_BYTES, Catalog, FeedError, fit
 from .visual import register
+from .visit import Destination, visit
 from .project import ProjectLimit, brief, select
 from .languages import locale, localize
 from .quote import preview
@@ -29,6 +30,7 @@ server = FastMCP(
         "Use preparar_cotacao for exports with the visitor's chosen moeda_exportacao, even for BRL. "
         "Use compor_ambiente with orcamento_exportacao and moeda_exportacao for an export budget. "
         "Never use a Brazilian Pix price as the international offer. Currency is independent of language. "
+        "For visits to São Paulo or Indaiatuba, use preparar_visita. Keep the full fragment. Never book a visit. "
         "When asked to show images, use ver_imagem for one authorized public SKU or model. "
         "Distinguish reference models, illustrations, representative and actual photos by natureza. "
         "For visual comparisons, show apresentacao.ambiente first, then apresentacao.estudio "
@@ -100,6 +102,18 @@ def page(n, offset):
 
 
 register(server, READ, snapshot, Path("/vistas"))
+
+
+@server.tool(annotations=READ)
+def preparar_visita(
+    destino: Destination,
+    skus: Annotated[list[str], Field(max_length=10)] | None = None,
+) -> dict[str, object]:
+    """Plan an in-person visit. loja = Vila Leopoldina showroom in São Paulo, fabrica = Indaiatuba factory by appointment only.
+    Use up to ten distinct public stock SKUs chosen by the visitor, or omit skus for directions.
+    Share url_visita including the entire fragment. A listing does not guarantee the piece is on display.
+    Never request contact data, book a visit, promise opening hours or send a message."""
+    return visit(snapshot, destino, skus)
 
 
 @server.tool(annotations=READ)

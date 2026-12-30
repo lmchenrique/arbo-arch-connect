@@ -24,6 +24,17 @@ Substitua `CODIGO` pelo `sku` retornado. No exemplo, sobram 440 × 330 cm livres
 
 Para buscar em outro idioma, use por exemplo `arbo-arch search 'table à manger' --idioma fr`. Confira o [exemplo e a lista de idiomas](docs/mcp.md#fichas-por-idioma). O preço brasileiro não inclui entrega internacional.
 
+## DWG por modelo ou por peça
+
+Com o SDK instalado, rode um dos exemplos na raiz do repositório. Escolha um nome de destino novo.
+
+```sh
+python -m examples.cad --model mj-300 sala.zip
+python -m examples.cad --sku E3557 selecao.zip
+```
+
+O [exemplo de integração](examples/cad.py) confere os links, tamanhos e hashes dos dois DWG com o índice do fabricante. O arquivo ArboREAL.json preserva o crédito e separa as medidas da referência das medidas atuais da peça, quando o pedido é feito por SKU. Um SKU precisa de vínculo confirmado com o modelo. A disponibilidade comercial exige nova consulta.
+
 ## Consumo da API pública
 
 | GET | O que consultar |

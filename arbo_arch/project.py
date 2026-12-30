@@ -1,7 +1,18 @@
 """Select ready-to-ship furniture with room for a user-specified clearance."""
 
+from typing import Annotated
+
 from .catalog import BASE, FEEDS, Catalog, _positive, fit, scene_link
 from .languages import localize, parse
+
+
+# The base SDK also runs without the MCP extra or its dependencies.
+try:
+    from annotated_types import Ge, Le
+except ImportError:
+    ProjectLimit = int
+else:
+    ProjectLimit = Annotated[int, Ge(1), Le(5)]
 
 
 def brief(item):
@@ -95,10 +106,10 @@ def montar_projeto(
     largura_livre_cm: float,
     folga_por_lado_cm: float,
     orcamento_brl: float,
-    limite: int = 3,
+    limite: ProjectLimit = 3,
     idioma: str | None = None,
 ) -> dict[str, object]:
-    """Suggest in-stock furniture, prices and 3D references. Use idioma for pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja.
+    """Return the largest fitting pieces first. Use limite=1 for the largest, 1 to 5 for a shortlist. Use idioma for pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja.
     Ask for free rectangle, desired clearance on EACH side in cm and BRL excluding shipping. Try both orientations."""
     return select(
         Catalog.load(),

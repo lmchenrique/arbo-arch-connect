@@ -5,12 +5,15 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 
+from typing import Annotated
+
+from pydantic import Field
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
 from .catalog import BASE, FEEDS, MAX_BYTES, Catalog, FeedError, fit
-from .project import brief, select
+from .project import ProjectLimit, brief, select
 from .languages import locale, localize
 
 ROOT = Path("/catalogue")
@@ -77,8 +80,8 @@ def buscar_pecas(
     comprimento_max_cm: float | None = None,
     largura_max_cm: float | None = None,
     somente_estoque: bool = True,
-    limite: int = 5,
-    inicio: int = 0,
+    limite: Annotated[int, Field(ge=1, le=10)] = 5,
+    inicio: Annotated[int, Field(ge=0, le=100000)] = 0,
     idioma: str | None = None,
 ) -> dict[str, object]:
     """Find current furniture by type, wood, finish or SKU. Dimensions in cm. Set idioma to pt-BR/en/es/de/de-CH/de-AT/fr/ru/nl/da/ja. BRL, excluding freight."""
@@ -110,7 +113,10 @@ def consultar_peca(sku: str, idioma: str | None = None) -> dict[str, object]:
 
 @server.tool(annotations=READ)
 def buscar_modelos(
-    texto: str = "", limite: int = 3, inicio: int = 0, idioma: str | None = None
+    texto: str = "",
+    limite: Annotated[int, Field(ge=1, le=10)] = 3,
+    inicio: Annotated[int, Field(ge=0, le=100000)] = 0,
+    idioma: str | None = None,
 ) -> dict[str, object]:
     """Find 3D blocks and file links by name or ID. A standard model is not a sale offer."""
     page(limite, inicio)
@@ -143,10 +149,10 @@ def montar_projeto(
     largura_livre_cm: float,
     folga_por_lado_cm: float,
     orcamento_brl: float,
-    limite: int = 3,
+    limite: ProjectLimit = 3,
     idioma: str | None = None,
 ) -> dict[str, object]:
-    """Find in-stock furniture, prices and 3D blocks. Use short keywords in pt-BR, en, es, de, de-CH, de-AT, fr, ru, nl, da or ja. Use idioma to request localized product links.
+    """Find in-stock furniture, prices and 3D blocks. Already sorted by largest fitting area, then lowest price. Use limite=1 for the largest, 1 to 5 for a shortlist. Use short keywords in pt-BR, en, es, de, de-CH, de-AT, fr, ru, nl, da or ja. Use idioma to request localized product links.
     Ask for free room dimensions, desired clearance on each side in cm and BRL excluding freight."""
     return select(
         snapshot(),

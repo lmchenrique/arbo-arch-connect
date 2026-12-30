@@ -123,3 +123,7 @@ Para consultar onde ver os móveis da [Loja Conceito em São Paulo](https://www.
 Conserve o fragmento completo de `url_visita`. Ele leva até dez códigos públicos diferentes. A página confere o estoque novamente e permite escolher quais peças mencionar. A pessoa decide se envia a mensagem. A equipe confirma o horário e se a peça está no local. A consulta não agenda nem reserva.
 
 Depois da escolha de um par, abra o campo `orcamento_projeto` de `compor_ambiente` com o fragmento inteiro. O link leva os dois códigos e os dados da planta à prévia nacional ou internacional. O limite de gasto fica fora. O visitante escolhe se quer incluir a planta na solicitação.
+
+### Busca internacional
+
+Em `buscar_pecas`, combine `moeda_exportacao` com o teto opcional `preco_max_exportacao`. Confira o SKU com `consultar_peca` na mesma moeda. O teto vale para o móvel sem o frete. [Exemplo para oito lugares com preço em euros](docs/mcp.md#escolher-uma-peça-pelo-preço-de-exportação).

@@ -106,7 +106,8 @@ class Catalog:
 
     def search(self, text="", max_brl=None, max_length_cm=None, max_width_cm=None,
                stock_only=False, limit=10, offset=0, idioma=None,
-               lugares_min=None, com_bracos=False):
+               lugares_min=None, com_bracos=False, *, accept=None):
+        """accept is an optional final test per matching item, applied before total and pagination."""
         if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 40 or offset < 0:
             raise ValueError("Limite de 1 a 40. Deslocamento não negativo.")
         if any(x is not None and not _positive(x) for x in (max_brl, max_length_cm, max_width_cm)):
@@ -152,7 +153,7 @@ class Catalog:
                         (max_width_cm, max_width(item)))
             if any(cap is not None and (not _positive(n) or n > cap) for cap, n in criteria):
                 continue
-            if query.matches(item):
+            if query.matches(item) and (accept is None or accept(item)):
                 found.append(item)
         result = {"fonte": BASE + FEEDS[self.feed], "gerado_em": self.timestamp,
                   "total": len(found),

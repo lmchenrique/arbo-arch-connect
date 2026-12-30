@@ -206,3 +206,15 @@ Os dados de `mesa_redonda` dependem da conferência do formato da peça e do di�
 Sem resultado, `diametro_teorico` pode trazer a referência arredondada para cima em 5 cm. Com oito cadeiras com braços, o diâmetro de referência é 205 cm. Se `excede_limites` for verdadeiro, não sugira essa dimensão para o espaço. Peça uma cotação para verificar viabilidade, preço e entrega de uma encomenda. Não use o preço de outra peça para estimar a encomenda.
 
 O mesmo filtro funciona nas versões locais e no serviço público. Em inglês, use `round dining table` e `idioma: en`. Preços de busca são em reais, no Pix e sem frete. Use a cotação de exportação para o mercado do cliente.
+
+### Escolher uma peça pelo preço de exportação
+
+Desde a versão 0.14.0, uma pessoa na Alemanha pode procurar uma mesa circular para oito por até 3.200 euros. Envie a busca a `buscar_pecas`.
+
+```json
+{"texto":"runder Esstisch","lugares_min":8,"idioma":"de","moeda_exportacao":"EUR","preco_max_exportacao":3200}
+```
+
+O teto vale para cada peça antes da paginação. Passe a mesma moeda e o idioma a `consultar_peca` com um SKU retornado. Se o item estiver nulo, procure outra peça. As alternativas têm links separados. Preserve a moeda e o fragmento em `url_previa`. Confira `conferencias_logistica` e peça ao visitante para informar o destino na prévia. O valor cobre o móvel. A equipe confirma embalagem, frete, impostos e prazo após conferir a carga. Nunca envie endereços ao conector.
+
+Ao exportar em reais, informe `moeda_exportacao="BRL"` e use `preco_max_exportacao`. Para uso nacional, omita os dois campos e use `preco_max_brl`. Se os preços e o estoque forem de ciclos diferentes, repita a consulta depois da sincronização. Não substitua o preço de exportação pelo Pix.

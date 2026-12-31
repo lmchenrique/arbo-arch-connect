@@ -31,6 +31,11 @@ HOST = "www.arboreal.com.br"
 server = FastMCP(
     "Arbo Arch",
     instructions=(
+        "For maintenance, call consultar_peca with idioma for each SKU, without requesting a quote. "
+        "Use only cuidados for care. Include its full url with the fragment. If status is confirmar or no "
+        "guide is available, ask the team to confirm, never infer a product or schedule. For previously "
+        "purchased items, first ask the owner to confirm the delivered finish and any refinishing. "
+        "Do not request documents. For damage, warranty or repair, refer to the team. "
         "For a coffee table in front of a sofa, use buscar_pecas with espaco_sofa. "
         "When choosing between pieces, use comparar_pecas. Do not quote alternatives together. "
         "For delivery outside Brazil, pass moeda_exportacao to buscar_pecas and consultar_peca, with "
@@ -182,6 +187,9 @@ def buscar_pecas(
 def consultar_peca(sku: str, idioma: str | None = None,
                    moeda_exportacao: str | None = None) -> dict[str, object]:
     """Read the live SKU, listing, images and links to 3D references. Unavailable items are historical.
+    For cleaning, oiling or maintenance, use idioma and read cuidados alongside item. Cite cuidados.url
+    with its section and preserve any interval and indoor-use condition. Never oil varnish. On confirmar,
+    missing advice or uncertain finish, request confirmation instead of suggesting any treatment.
     Without moeda_exportacao the price is Pix in Brazil. For delivery outside Brazil pass moeda_exportacao
     (three-letter currency code, even BRL). That preco excludes packaging, freight and taxes, and packaging is still
     to be checked. A null item means no export offer. Never replace it with the Pix price. Share url_previa complete.
@@ -195,6 +203,7 @@ def consultar_peca(sku: str, idioma: str | None = None,
         "fonte": BASE + FEEDS["products"],
         "moeda": "BRL",
         "item": localize(publish(c.get(code(sku))), locale(idioma)),
+        "cuidados": c.care(sku, idioma),
     }
 
 

@@ -142,5 +142,6 @@ def get_export(products, document, currency, sku, idioma=None):
         "gerado_em": products.timestamp,
         **_header(prices, lang),
         "item": _row(item, result, prices, lang) if result else None,
+        "cuidados": products.care(sku, lang),
         **({} if result else {"aviso": UNAVAILABLE}),
     }

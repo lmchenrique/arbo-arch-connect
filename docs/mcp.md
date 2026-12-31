@@ -274,3 +274,17 @@ Sem folgas informadas, pergunte. Aceite zero se for explícito. Os limites de ta
 ### Prévia de exportação no Arbo Arch Studio
 
 Com `moeda_exportacao`, use o link completo de `itens[].arbo_arch` ou `item.arbo_arch` na língua e moeda da oferta. Se vier nulo, use a ficha e as fotos. Com `espaco_sofa`, o fragmento local `#arch=63,275,35,80` leva as quatro distâncias em cm na ordem trecho livre, profundidade, vão do sofá e passagem oposta. Compartilhe o link com medidas só se o visitante quiser. A prévia recalcula a posição na ficha. O bloco ajustado às dimensões máximas é ilustrativo. Confirme forma, base e acabamento nas fotos. Abrir a cena não cria uma cotação. A entrega no Brasil sem moeda de exportação continua no editor nacional.
+
+### Cuidados por peça
+
+Consulte `consultar_peca` com o código e o idioma da pessoa. Para responder sobre limpeza ou manutenção, leia `cuidados` ao lado de `item` na resposta. A consulta não inicia um orçamento. Não use uma foto ou a espécie para deduzir o acabamento.
+
+```json
+{"sku":"E2996","idioma":"en"}
+```
+
+* Com `status=orientacao`, use o acabamento cadastrado, a orientação, os cuidados de limpeza e o campo `evitar`. Compartilhe `url` com a seção completa. Preserve o ambiente de uso e o intervalo quando constarem no texto.
+* Com `status=confirmar`, use `ajuda` e o link para confirmação. Uma ficha histórica ou uma peça com outro acabamento não recebe instruções de reaplicação. Se o guia não estiver disponível, o campo pode ser nulo. Encaminhe dúvidas à equipe.
+* Em uma compra anterior, confirme com a pessoa se o acabamento entregue coincide com o cadastro e se houve reforma. Não peça nota fiscal, endereço ou telefone ao assistente. Dano, mancha persistente, reparo ou garantia precisam de atendimento.
+
+O [guia de cuidados](https://www.arboreal.com.br/internacional/cuidados/) e o [catálogo](https://www.arboreal.com.br/catalogo-ia/catalogo.json) usam os mesmos textos. O catálogo guarda o guia uma vez por idioma em `cuidados`. No SDK Python, use `Catalog.load().care("E2996", "en")`. Pelo terminal, execute `arbo-arch get E2996 --idioma en`. Para uma oferta de exportação, continue usando `moeda_exportacao` pelo MCP. Nesse caso, a ausência de oferta mantém `item` nulo.

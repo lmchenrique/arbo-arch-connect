@@ -1,6 +1,6 @@
 ---
 name: arboreal-projetos
-description: Orçar móveis ArboREAL no Brasil ou exterior, comparar estoque e encomenda, testar circulação, abrir o Arbo Arch e orientar a compra. Use quando a pessoa pedir uma análise da ArboREAL, fornecer uma ficha ou escolher esse catálogo para um projeto. Não aplicar a consultas genéricas sobre outras marcas.
+description: Orçar móveis ArboREAL no Brasil ou exterior, comparar estoque e encomenda, testar circulação, abrir o Arbo Arch e orientar a compra e os cuidados com o acabamento. Use quando a pessoa pedir uma análise da ArboREAL, informar o código de uma peça ArboREAL para manutenção, fornecer uma ficha ou escolher esse catálogo para um projeto. Não aplicar a consultas genéricas sobre outras marcas.
 ---
 
 # Projetos com móveis ArboREAL
@@ -21,7 +21,7 @@ Se já houver tipo de móvel e medida ou número de lugares, consulte o estoque 
 
 Para encaixe, diferencie a largura de venda do ponto mais largo. Use perfil_largura_cm.maior quando confirmado. Desconte a maior largura do espaço livre e divida por dois apenas se a peça estiver centralizada. Repita no comprimento. Confira a distribuição de lugares com o tipo de cadeira real. Se as cadeiras de uma lateral ocuparem todo o comprimento, avise que não há sobra entre elas. Confirme os pés, a altura livre sob o tampo e a passagem com as cadeiras ocupadas. Sem altura informada, destaque a dúvida antes da escolha. Espessura do tampo não determina o vão livre. Em revisão dimensional, deixe o encaixe para confirmação da fábrica.
 
-Comece pela intenção. Se houver um problema com a entrega, garantia ou manutenção de uma compra anterior, encaminhe para o atendimento da ArboREAL antes de oferecer outra peça. Para troca voluntária, leia Recompra. Se o destino for outro país, siga a cotação internacional para peças em estoque ou “Consultar uma encomenda” para sob medida.
+Comece pela intenção. Se houver um problema com a entrega, garantia, dano, mancha ou reparo de uma compra anterior, encaminhe para o atendimento da ArboREAL antes de oferecer outra peça. Para limpeza e cuidado rotineiro, siga “Orientar cuidados com a madeira”. Para troca voluntária, leia Recompra. Se o destino for outro país, siga a cotação internacional para peças em estoque ou “Consultar uma encomenda” para sob medida.
 
 Pergunte uma coisa de cada vez, só quando a resposta mudar a escolha. Se a pessoa já escolheu o código e quer comprar, confira a ficha e vá direto à prévia. Não a obrigue a montar um projeto.
 
@@ -154,6 +154,17 @@ A coleção inicial foi reaberta no SketchUp Pro 2021 para Mac e os complementos
 
 Identifique estudos, imagens geradas e fotos reais. Para uma cotação, liste os dados que ainda precisam de confirmação. Não envie mensagens, faça cadastro, reserva, compra ou pagamento. O material não concede acesso à conta da pessoa nem aos arquivos privados do fornecedor.
 
+## Orientar cuidados com a madeira
+
+Responda à dúvida de limpeza ou manutenção sem oferecer orçamento. Peça só o SKU, se faltar, e use consultar_peca(sku, idioma) no idioma da pessoa. Vale no Brasil e no exterior, com ou sem moeda_exportacao. Leia cuidados na raiz da resposta, ao lado de item, mesmo se item vier nulo.
+
+- Se cuidados.status for orientacao, informe o acabamento cadastrado e siga orientacao, limpeza e evitar. Preserve o intervalo de cuidado, quando houver, e mostre a url inteira, com #oil ou #varnish. O campo acabamento vem no idioma original do cadastro. Traduza ao explicar, sem mudar o sentido.
+- Se for confirmar, mostre ajuda e a url com #check. Não indique produto, óleo ou intervalo.
+- Se cuidados não vier, diga que falta confirmar e encaminhe ao atendimento, sem orientar de memória.
+
+Para quem já comprou, a ficha e o estoque não comprovam a compra nem o acabamento entregue. Antes de passar a orientação, peça que a pessoa confira o acabamento na documentação da compra e diga se a peça foi reformada. Se houver dúvida, diferença ou reforma, trate como confirmar. Não peça documentos nem dados pessoais na conversa.
+
+Sem conector, e só para peça com ficha ativa, leia https://www.arboreal.com.br/catalogo-ia/guia.json e abra o endereço em cuidados_por_acabamento.por_idioma[idioma].dados. Em sections, use somente o registro cujo acabamento seja exatamente igual ao da ficha, no idioma original. Sem correspondência ou sem leitura, trate como confirmar. Não deduza o acabamento por foto, espécie ou cor.
 
 ## Recompra
 

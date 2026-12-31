@@ -19,6 +19,7 @@ def main():
             search.add_argument("--stock-only", action="store_true")
     detail = modes.add_parser("get")
     detail.add_argument("sku")
+    detail.add_argument("--idioma", help="Language of the care guide")
     detail.add_argument("--room", nargs=3, type=float, metavar=("L_CM", "W_CM", "GAP_CM"))
     partner = modes.add_parser("partner")
     partner.add_argument("sku")
@@ -38,6 +39,7 @@ def main():
                 result = {"url": affiliate_link(item, args["code"], args["channel"])}
             else:
                 result = {"item": item, "gerado_em": catalog.timestamp, "arbo_arch": scene_link(item["sku"])}
+                result["cuidados"] = catalog.care(item["sku"], args["idioma"])
                 if args["room"]:
                     result["encaixe"] = fit(item, *args["room"])
     except ValueError as exc:

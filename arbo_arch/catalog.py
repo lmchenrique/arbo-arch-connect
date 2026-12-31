@@ -89,6 +89,7 @@ class Catalog:
             raise FeedError("Moeda inesperada.")
         if not isinstance(data.get("itens"), list):
             raise FeedError("Lista de itens inválida.")
+        self._care = data.get("cuidados") if feed == "products" else None
         self.feed = feed
         self.timestamp = data.get("gerado_em")
         self.items = {}
@@ -109,6 +110,11 @@ class Catalog:
 
     def get(self, key):
         return self.items.get(key.casefold())
+
+    def care(self, sku, idioma=None):
+        """Exact finish only. Historical or unknown items need confirmation."""
+        from .care import advice
+        return advice(self._care, self.get(sku), idioma)
 
     def search(self, text="", max_brl=None, max_length_cm=None, max_width_cm=None,
                stock_only=False, limit=10, offset=0, idioma=None,

@@ -1,5 +1,7 @@
 # Arbo Arch Connect
 
+For [wood care](https://www.arboreal.com.br/internacional/en/wood-care/), use `Catalog.load().care("E2996", "en")` or call `consultar_peca` with `sku` and `idioma`. Read `cuidados` next to `item`. Share the exact section URL. If the status is `confirmar` or the guide is missing, ask the team before recommending any treatment. For past purchases, check the original finish and any refinishing with the owner.
+
 [BIM to Brazilian stock](examples/bim.py) · Run `python3 -m examples.bim MJ-240 --comprimento-cm 250 --largura-cm 115 --teto-brl 15000` from the repository root. Limits apply to each piece in centimetres and BRL. Add `--outras-mesas` only if other dining table designs are acceptable. Recheck clearances, supports and height before selecting. Each price is for a separate option in Brazil, excluding delivery and assembly.
 
 [Remote MCP endpoint](docs/mcp.md) · [Example room query](examples/remote.py)

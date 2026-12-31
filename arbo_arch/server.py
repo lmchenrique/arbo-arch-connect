@@ -20,6 +20,11 @@ from .redondas import publish
 from . import sofa_tool
 
 server = FastMCP("Arbo Arch", instructions=(
+        "For maintenance, call consultar_peca with idioma for each SKU, without requesting a quote. "
+        "Use only cuidados for care. Include its full url with the fragment. If status is confirmar or no "
+        "guide is available, ask the team to confirm, never infer a product or schedule. For previously "
+        "purchased items, first ask the owner to confirm the delivered finish and any refinishing. "
+        "Do not request documents. For damage, warranty or repair, refer to the team. "
         "For a coffee table in front of a sofa, use buscar_pecas with espaco_sofa. "
         "When choosing between pieces, use comparar_pecas. Do not quote alternatives together. "
         "For delivery outside Brazil, pass moeda_exportacao to buscar_pecas and consultar_peca, with "
@@ -96,6 +101,9 @@ def buscar_pecas(texto: str = "", preco_max_brl: float | None = None,
 def consultar_peca(sku: str, idioma: str | None = None,
                    moeda_exportacao: str | None = None) -> dict[str, object]:
     """Look up a current SKU. Check disponibilidade. Missing prices require confirmation.
+    For cleaning, oiling or maintenance, use idioma and read cuidados alongside item. Cite cuidados.url
+    with its section and preserve any interval and indoor-use condition. Never oil varnish. On confirmar,
+    missing advice or uncertain finish, request confirmation instead of suggesting any treatment.
     Without moeda_exportacao the price is Pix in Brazil. For delivery outside Brazil pass moeda_exportacao
     (three-letter currency code, even BRL). That preco excludes packaging, freight and taxes, and packaging is still
     to be checked. A null item means no export offer. Never replace it with the Pix price. Share url_previa complete.
@@ -105,6 +113,7 @@ def consultar_peca(sku: str, idioma: str | None = None,
     products = Catalog.load()
     item = localize(publish(products.get(sku)), locale(idioma))
     return {"gerado_em": products.timestamp, "moeda": "BRL", "item": item,
+            "cuidados": products.care(sku, idioma),
             "arbo_arch": scene_link(item["sku"]) if item else None}
 
 

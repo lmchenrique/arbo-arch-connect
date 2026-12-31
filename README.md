@@ -1,5 +1,7 @@
 # Arbo Arch Connect
 
+[Consultar o cuidado pelo acabamento da peça](docs/mcp.md#cuidados-por-peça) · [Guia de manutenção](https://www.arboreal.com.br/internacional/cuidados/)
+
 [Do IFC ao orçamento no Brasil](docs/modelos.md#do-ifc-ao-orçamento) · [Exemplo de seleção por bloco e medidas](examples/bim.py)
 
 [Orçar com ChatGPT ou Claude](https://www.arboreal.com.br/catalogo-ia/orcamento/) · [Ler a skill](skills/arboreal-projetos/SKILL.md) · [Baixar o ZIP](https://www.arboreal.com.br/catalogo-ia/arboreal-projetos.zip)
